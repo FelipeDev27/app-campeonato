@@ -1,5 +1,5 @@
 // CAMADA DE DADOS: estes valores vêm de data.js e alimentam as telas.
-import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=47";
+import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=50";
 
 // CAMADA DE INTERFACE: estes seletores conectam o JavaScript aos elementos do HTML.
 const viewNames = ["tabela", "grupos", "resultados", "craques", "patrocinadores", "visao-geral", "time", "jogo"];
@@ -423,6 +423,7 @@ function renderPlayers() {
       portrait.className = "player-photo";
       portrait.src = player.photo;
       portrait.alt = `Retrato de ${player.name}`;
+      portrait.title = player.journey;
       portrait.loading = "lazy";
       media.append(portrait);
     } else {

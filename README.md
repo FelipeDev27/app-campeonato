@@ -15,11 +15,11 @@ Abra `http://localhost:8000`. Não é necessário instalar dependências ou comp
 ## Estrutura
 
 - `index.html`: estrutura semântica, navegação e políticas CSP iniciais.
-- `css/styles.css`: layout responsivo, acessibilidade e identidade visual.
+- `css/styles.css`: layout responsivo, tema escuro no celular, acessibilidade e identidade visual.
 - `js/app.js`: renderização segura com APIs DOM, navegação e links de contato.
 - `js/data.js`: classificação geral calculada a partir dos grupos A e B (3 pontos por vitória, 1 por empate; jogos = vitórias + empates + derrotas), ordenada por pontos, vitórias, saldo e gols pró; resultados oficiais, craques, patrocinadores e indicadores.
-- `assets/players/`: retratos locais dos craques; Rodrigo aguarda o envio da foto.
-- `assets/highlights/`: vídeos de destaque dos jogadores; o lance do Rodrigo aparece ao passar o mouse ou tocar no cartão e é carregado pela rede, não pelo cache offline.
+- `assets/players/`: retratos locais dos craques, incluindo a foto do Rogério.
+- `assets/highlights/`: vídeos de destaque dos jogadores; o lance do Rogério aparece ao passar o mouse ou tocar no cartão e é carregado pela rede, não pelo cache offline.
 - `assets/teams/`: escudos dos times exibidos no menu lateral e nas tabelas.
 - `assets/sponsors/`: logos SVG demonstrativos que aparecem no carrossel de patrocinadores.
 - `manifest.webmanifest`: metadados para instalação como PWA.
@@ -99,7 +99,7 @@ Assim, uma futura função chamada `renderXpto()` entraria no lugar apropriado: 
 
 - **Classificação geral, dados dos grupos A/B, jogadores, patrocinadores e métricas:** `js/data.js`.
 - **Resultados oficiais:** adicione itens a `matches` em `js/data.js` com `phase`, `phaseOrder` (1ª rodada `0`, 2ª `1`, 3ª `2`, 4ª `3`, 5ª `4`, 6ª `5`, quartas `6`, semifinais `7`, final `8`), `status: "completed"`, `date` (`AAAA-MM-DD`), `homeTeam`, `awayTeam`, `homeScore` e `awayScore`. `time` e `venue` são opcionais; `homeScorers` e `awayScorers` são listas de objetos `{ name, goals }`. A lista começa na 1ª rodada e segue pelas fases eliminatórias. Use os nomes de times exatamente como aparecem na lista `teams`; não cadastre resultados estimados.
-- **Fotos dos jogadores:** `assets/players/`; preencha `photo` em `js/data.js` quando tiver a imagem autorizada do Rodrigo.
+- **Fotos dos jogadores:** `assets/players/`; defina `photo` em `js/data.js` para o caminho de cada imagem autorizada.
 - **Vídeos de destaque:** `assets/highlights/`; o service worker deixa a reprodução e os pedidos de faixa do MP4 seguirem pela rede.
 - **Estrutura das telas, títulos, campos e navegação:** `index.html`.
 - **Como os dados viram elementos e como os cliques funcionam:** `js/app.js`.

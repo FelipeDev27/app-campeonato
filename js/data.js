@@ -708,17 +708,17 @@ export const ads = [];
 // Retratos e estatísticas são opcionais; vídeos de destaque ficam em assets/highlights.
 export const players = [
   {
-    name: "Rodrigo",
+    name: "Rogério",
     team: "Tchuruu Futebol Clube",
     number: null,
     goals: null,
     assists: null,
     color: "#e7f2dc",
-    photo: null,
+    photo: "./assets/players/rogerio.jpeg",
     journey: "Conhecido por sua raça e qualidade na hora de finalizar.",
     highlight: {
-      video: "./assets/highlights/rodrigo-finalizacao.mp4",
-      title: "Lance de Rodrigo",
+      video: "./assets/highlights/rogerio-finalizacao.mp4",
+      title: "Lance de Rogério",
       description: "Conhecido por sua raça e qualidade na hora de finalizar."
     }
   },
