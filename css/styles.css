@@ -129,7 +129,7 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .team-name { color: #263129; font-weight: 600; }
 .team-mobile-points {
   display: inline-flex;
-  margin-left: -9px;
+  margin-left: 10px;
   align-items: center;
   min-height: 24px;
   border: 1px solid #bfe39a;
@@ -452,8 +452,8 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
   .standings-table td:nth-child(2) { width: auto; }
   .team-cell { gap: 8px; }
   .team-crest { width: 28px; height: 28px; }
-  .team-name { font-size: 12px; }
-  .team-mobile-points { display: inline-flex; margin-left: -7px; align-items: center; min-height: 27px; border: 1px solid #bfe39a; border-radius: 999px; padding: 0 8px; color: #315a20; background: #edf7de; font-size: 10px; font-weight: 800; white-space: nowrap; }
+  .team-name { min-width: 0; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+  .team-mobile-points { display: inline-flex; margin-left: 12px; align-items: center; min-height: 27px; border: 1px solid #bfe39a; border-radius: 999px; padding: 0 8px; color: #315a20; background: #edf7de; font-size: 10px; font-weight: 800; white-space: nowrap; }
   .table-legend { gap: 12px; font-size: 10px; }
   .player-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .player-card { padding: 16px; }
