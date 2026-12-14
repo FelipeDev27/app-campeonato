@@ -312,7 +312,8 @@ function renderStandings() {
       crest.textContent = team.short;
     }
     const name = makeElement("span", "team-name", team.name);
-    teamCell.append(crest, name);
+    const mobilePoints = makeElement("span", "team-mobile-points", `${team.points} pts`);
+    teamCell.append(crest, name, mobilePoints);
     row.append(position, teamCell);
 
     [
@@ -373,7 +374,11 @@ function renderGroupStandings() {
       } else {
         crest.textContent = team.short;
       }
-      teamCell.append(crest, makeElement("span", "team-name", team.name));
+      teamCell.append(
+        crest,
+        makeElement("span", "team-name", team.name),
+        makeElement("span", "team-mobile-points", `${team.points} pts`)
+      );
       row.append(makeElement("td", "position-cell", String(index + 1)), teamCell);
       [
         team.points,
