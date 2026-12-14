@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <rect width="320" height="180" rx="24" fill="#f5e5d5"/>
+  <circle cx="82" cy="90" r="52" fill="#75452f"/>
+  <path d="M56 68h52l-7 58H63z" fill="#f6d79d"/>
+  <path d="M62 83h40l-4 35H66z" fill="#bd7542"/>
+  <path d="M108 76h9c15 0 15 26 0 26h-12" fill="none" stroke="#f6d79d" stroke-width="8"/>
+  <path d="M48 54c5-12 14-17 26-15" fill="none" stroke="#fff4e8" stroke-width="5" stroke-linecap="round"/>
+  <text x="150" y="83" fill="#452a1e" font-family="Arial, sans-serif" font-size="24" font-weight="700">BAR DO</text>
+  <text x="150" y="116" fill="#75452f" font-family="Arial, sans-serif" font-size="30" font-weight="700">ZECA</text>
+  <path d="M150 130h118" stroke="#bd7542" stroke-width="4" stroke-linecap="round"/>
+</svg>

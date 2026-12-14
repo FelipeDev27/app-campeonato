@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Solo Sagrado — Campeonato",
+  "short_name": "Solo Sagrado",
+  "description": "Acompanhe a tabela, os craques e os parceiros do campeonato.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f4",
+  "theme_color": "#101b15",
+  "icons": [
+    {
+      "src": "assets/ball.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

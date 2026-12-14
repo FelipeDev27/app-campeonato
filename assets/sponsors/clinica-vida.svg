@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <rect width="320" height="180" rx="24" fill="#f5e3e8"/>
+  <circle cx="83" cy="90" r="52" fill="#a74468"/>
+  <path d="M83 125s-34-22-34-45c0-17 21-25 34-8 13-17 34-9 34 8 0 23-34 45-34 45z" fill="#fff2f5"/>
+  <path d="M83 62v39m-19-19h38" stroke="#a74468" stroke-width="8" stroke-linecap="round"/>
+  <text x="151" y="83" fill="#633246" font-family="Arial, sans-serif" font-size="24" font-weight="700">CLÍNICA</text>
+  <text x="151" y="117" fill="#a74468" font-family="Arial, sans-serif" font-size="29" font-weight="700">VIDA</text>
+  <path d="M151 132h111" stroke="#d27b98" stroke-width="4" stroke-linecap="round"/>
+</svg>
