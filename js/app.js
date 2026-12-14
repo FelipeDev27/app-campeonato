@@ -1,5 +1,5 @@
 // CAMADA DE DADOS: estes valores vêm de data.js e alimentam as telas.
-import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=44";
+import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=47";
 
 // CAMADA DE INTERFACE: estes seletores conectam o JavaScript aos elementos do HTML.
 const viewNames = ["tabela", "grupos", "resultados", "craques", "patrocinadores", "visao-geral", "time", "jogo"];
@@ -405,8 +405,8 @@ function renderPlayers() {
   summary.hidden = players.length === 0;
   if (players.length > 0) {
     summary.replaceChildren(
-      makeStat("GOLS MARCADOS", String(players.reduce((total, player) => total + player.goals, 0))),
-      makeStat("ASSISTÊNCIAS", String(players.reduce((total, player) => total + player.assists, 0))),
+      makeStat("GOLS MARCADOS", String(players.reduce((total, player) => total + (Number.isFinite(player.goals) ? player.goals : 0), 0))),
+      makeStat("ASSISTÊNCIAS", String(players.reduce((total, player) => total + (Number.isFinite(player.assists) ? player.assists : 0), 0))),
       makeStat("CRAQUES EM DESTAQUE", String(players.length))
     );
   } else {
@@ -418,22 +418,39 @@ function renderPlayers() {
   players.forEach((player) => {
     const card = makeElement("article", "player-card");
     const media = makeElement("div", "player-media");
-    const portrait = document.createElement("img");
-    portrait.className = "player-photo";
-    portrait.src = player.photo;
-    portrait.alt = `Retrato ilustrado de ${player.name}`;
-    portrait.loading = "lazy";
-    const number = makeElement("span", "player-rank", `#${String(player.number).padStart(2, "0")}`);
-    media.append(portrait, number);
+    if (player.photo) {
+      const portrait = document.createElement("img");
+      portrait.className = "player-photo";
+      portrait.src = player.photo;
+      portrait.alt = `Retrato de ${player.name}`;
+      portrait.loading = "lazy";
+      media.append(portrait);
+    } else {
+      const placeholder = makeElement("div", "player-photo-placeholder", "Foto em breve");
+      placeholder.setAttribute("role", "img");
+      placeholder.setAttribute("aria-label", `Foto de ${player.name} ainda não enviada`);
+      media.append(placeholder);
+    }
+    if (Number.isInteger(player.number)) {
+      media.append(makeElement("span", "player-rank", `#${String(player.number).padStart(2, "0")}`));
+    }
     if (player.highlight) addPlayerHighlight(media, player);
-    const position = makeElement("p", "eyebrow player-position", player.position);
+    const position = player.position ? makeElement("p", "eyebrow player-position", player.position) : null;
     const name = makeElement("h3", "", player.name);
     const team = makeElement("p", "player-team", player.team);
     const journey = makeElement("p", "player-journey", player.journey);
     const stats = makeElement("div", "player-stats");
-    stats.append(makeStat("GOLS", String(player.goals)), makeStat("ASSISTÊNCIAS", String(player.assists)));
-    if (player.saves) stats.append(makeStat("DEFESAS", String(player.saves)));
-    card.append(media, position, name, team, journey, stats);
+    if (Number.isFinite(player.goals)) stats.append(makeStat("GOLS", String(player.goals)));
+    if (Number.isFinite(player.assists)) stats.append(makeStat("ASSISTÊNCIAS", String(player.assists)));
+    if (Number.isFinite(player.saves)) stats.append(makeStat("DEFESAS", String(player.saves)));
+    card.append(media);
+    if (position) card.append(position);
+    card.append(name, team, journey);
+    if (stats.children.length > 0) {
+      card.append(stats);
+    } else {
+      card.append(makeElement("p", "player-stats-pending", "Estatísticas ainda não informadas."));
+    }
     fragment.append(card);
   });
   grid.replaceChildren(fragment);
@@ -446,44 +463,90 @@ function makeStat(label, value) {
   return item;
 }
 
-// Exibe o lance ilustrativo no hover do mouse ou ao tocar no botão sobre o retrato.
+// Mostra animações ilustrativas ou reproduz lances reais no hover e no toque.
 function addPlayerHighlight(media, player) {
+  const isVideoHighlight = Boolean(player.highlight.video);
   const button = makeElement("button", "player-highlight-button", "▶ LANCE");
   button.type = "button";
-  button.setAttribute("aria-label", `Exibir lance fictício de ${player.name}`);
+  button.setAttribute("aria-label", `${isVideoHighlight ? "Assistir lance" : "Exibir lance fictício"} de ${player.name}`);
   button.setAttribute("aria-expanded", "false");
 
   const preview = makeElement("div", "player-highlight-preview");
-  preview.id = `player-highlight-${player.number}`;
+  const playerIdentifier = Number.isInteger(player.number)
+    ? player.number
+    : player.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  preview.id = `player-highlight-${playerIdentifier}`;
   preview.hidden = true;
-  const scene = makeElement("div", "highlight-scene");
-  scene.dataset.play = player.highlight.animation;
-  scene.setAttribute("aria-hidden", "true");
-  scene.append(
-    makeElement("span", "highlight-goal"),
-    makeElement("span", "highlight-runner"),
-    makeElement("span", "highlight-ball", "⚽")
-  );
-  preview.append(
-    scene,
-    makeElement("span", "highlight-demo-label", "LANCE FICTÍCIO · ANIMAÇÃO"),
-    makeElement("strong", "highlight-title", player.highlight.title),
-    makeElement("p", "highlight-description", player.highlight.description)
-  );
+  let video = null;
+  let playbackStatus = null;
+  if (isVideoHighlight) {
+    media.classList.add("has-video-highlight");
+    preview.classList.add("player-highlight-video-preview");
+    video = document.createElement("video");
+    video.className = "player-highlight-video";
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "none";
+    video.setAttribute("aria-label", `Lance em vídeo de ${player.name}`);
+    const source = document.createElement("source");
+    source.src = player.highlight.video;
+    source.type = "video/mp4";
+    video.append(source);
+    const caption = makeElement("div", "player-highlight-video-caption");
+    caption.append(makeElement("strong", "highlight-title", player.highlight.title));
+    playbackStatus = makeElement("p", "highlight-video-status", "Não foi possível iniciar automaticamente. Use os controles do vídeo.");
+    playbackStatus.hidden = true;
+    caption.append(playbackStatus);
+    preview.append(video, caption);
+  } else {
+    const scene = makeElement("div", "highlight-scene");
+    scene.dataset.play = player.highlight.animation;
+    scene.setAttribute("aria-hidden", "true");
+    scene.append(
+      makeElement("span", "highlight-goal"),
+      makeElement("span", "highlight-runner"),
+      makeElement("span", "highlight-ball", "⚽")
+    );
+    preview.append(
+      scene,
+      makeElement("span", "highlight-demo-label", "LANCE FICTÍCIO · ANIMAÇÃO"),
+      makeElement("strong", "highlight-title", player.highlight.title),
+      makeElement("p", "highlight-description", player.highlight.description)
+    );
+  }
   media.append(button, preview);
 
   let lastPointerType = "keyboard";
-  const setPlaying = (isPlaying) => {
+  const setPlaying = (isPlaying, startVideo = false, mutedPlayback = false) => {
     preview.hidden = !isPlaying;
     media.classList.toggle("is-highlight-playing", isPlaying);
     button.setAttribute("aria-expanded", String(isPlaying));
-    button.setAttribute("aria-label", `${isPlaying ? "Ocultar" : "Exibir"} lance fictício de ${player.name}`);
+    button.setAttribute("aria-label", `${isVideoHighlight ? (isPlaying ? "Parar" : "Assistir") : (isPlaying ? "Ocultar" : "Exibir")} ${isVideoHighlight ? "lance" : "lance fictício"} de ${player.name}`);
     button.textContent = isPlaying ? "■ PARAR" : "▶ LANCE";
+    if (video) {
+      if (!isPlaying) {
+        video.pause();
+        if (video.readyState > 0) video.currentTime = 0;
+        playbackStatus.hidden = true;
+      } else if (startVideo) {
+        playbackStatus.hidden = true;
+        video.muted = mutedPlayback;
+        video.play().catch(() => {
+          playbackStatus.hidden = false;
+        });
+      }
+    }
   };
   button.setAttribute("aria-controls", preview.id);
 
+  if (video) {
+    media.addEventListener("click", (event) => {
+      if (event.target.closest("button, video")) return;
+      setPlaying(true, true);
+    });
+  }
   media.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") setPlaying(true);
+    if (event.pointerType === "mouse") setPlaying(true, isVideoHighlight, isVideoHighlight);
   });
   media.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "mouse") setPlaying(false);
@@ -495,11 +558,17 @@ function addPlayerHighlight(media, player) {
     if (lastPointerType !== "touch") setPlaying(true);
   });
   button.addEventListener("blur", () => {
-    if (lastPointerType !== "touch") setPlaying(false);
+    if (lastPointerType !== "touch" && (!video || !preview.contains(document.activeElement))) setPlaying(false);
   });
   button.addEventListener("click", () => {
-    if (lastPointerType !== "mouse") setPlaying(preview.hidden);
-    else setPlaying(true);
+    if (video) {
+      if (!video.paused) setPlaying(false);
+      else setPlaying(true, true);
+    } else if (lastPointerType !== "mouse") {
+      setPlaying(preview.hidden);
+    } else {
+      setPlaying(true);
+    }
   });
 }
 

@@ -705,22 +705,21 @@ export const matches = [
 export const ads = [];
 
 // Jogadores: goals, assists e saves só devem receber estatísticas reais.
-// Retratos são ilustrações locais. Só jogadores com highlight recebem a animação do lance.
+// Retratos e estatísticas são opcionais; vídeos de destaque ficam em assets/highlights.
 export const players = [
   {
-    name: "Rafael Martins",
-    team: "União do Norte",
-    number: 9,
-    position: "Atacante",
-    goals: 8,
-    assists: 3,
+    name: "Rodrigo",
+    team: "Tchuruu Futebol Clube",
+    number: null,
+    goals: null,
+    assists: null,
     color: "#e7f2dc",
-    photo: "./assets/players/rafael-martins.svg",
-    journey: "Revelado em torneios de bairro, ganhou espaço no União do Norte com velocidade e presença na área. Esta temporada é sua primeira como artilheiro do time.",
+    photo: null,
+    journey: "Conhecido por sua raça e qualidade na hora de finalizar.",
     highlight: {
-      animation: "lob",
-      title: "Cobertura na saída do goleiro",
-      description: "Lance fictício: Rafael domina um passe longo e toca por cobertura para marcar."
+      video: "./assets/highlights/rodrigo-finalizacao.mp4",
+      title: "Lance de Rodrigo",
+      description: "Conhecido por sua raça e qualidade na hora de finalizar."
     }
   },
   {

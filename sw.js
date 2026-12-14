@@ -1,13 +1,13 @@
 // CAMADA PWA: o service worker cuida do cache para permitir que o app abra sem internet.
 // Ao mudar os arquivos que devem ser baixados no primeiro acesso, atualize também esta lista.
-const CACHE_NAME = "solo-sagrado-v44";
+const CACHE_NAME = "solo-sagrado-v47";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/styles.css?v=44",
-  "./js/app.js?v=44",
-  "./js/data.js?v=44",
+  "./css/styles.css?v=47",
+  "./js/app.js?v=47",
+  "./js/data.js?v=47",
   "./assets/ball.svg",
   "./assets/teams/Gemini_Generated_Image_nfswlrnfswlrnfsw (3).jpeg",
   "./assets/teams/Gemini_Generated_Image_nfswlrnfswlrnfsw (1).jpeg",
@@ -56,6 +56,11 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const requestUrl = new URL(request.url);
   if (request.method !== "GET" || requestUrl.origin !== self.location.origin) return;
+
+  if (request.destination === "video" || request.headers.has("range")) {
+    event.respondWith(fetch(request));
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(

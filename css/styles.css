@@ -204,11 +204,17 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .player-card { border: 1px solid var(--line); border-radius: 10px; padding: 19px; background: white; }
 .player-media { position: relative; overflow: hidden; aspect-ratio: 4 / 3; margin-bottom: 17px; border-radius: 8px; background: #e7eee3; }
 .player-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.player-photo-placeholder { display: grid; width: 100%; height: 100%; place-items: center; color: var(--muted); background: #e7eee3; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
 .player-rank { position: absolute; top: 9px; right: 9px; display: grid; min-width: 34px; min-height: 28px; place-items: center; border: 1px solid #ffffff80; border-radius: 7px; color: white; background: #152019a8; font-family: var(--font-display); font-size: 11px; font-weight: 600; }
 .player-highlight-button { position: absolute; bottom: 9px; left: 9px; z-index: 3; display: inline-flex; min-height: 34px; align-items: center; gap: 7px; border: 1px solid #ffffff80; border-radius: 7px; padding: 0 10px; color: white; background: #152019d9; font-size: 10px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .player-highlight-button:hover, .player-highlight-button:focus-visible { color: #152019; background: var(--green); }
 .player-media.is-highlight-playing .player-highlight-button { color: #152019; background: var(--green); }
+.player-media.has-video-highlight .player-highlight-button { top: 9px; bottom: auto; }
 .player-highlight-preview { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; overflow: hidden; padding: 13px; color: white; background: linear-gradient(0deg, #101b15f2 0%, #101b1575 58%, #101b1514 100%); }
+.player-highlight-video-preview { display: block; padding: 0; background: #101b15; }
+.player-highlight-video { position: absolute; inset: 0; width: 100%; height: 100%; background: #101b15; object-fit: contain; }
+.player-highlight-video-caption { position: absolute; top: 0; right: 0; z-index: 1; max-width: 75%; padding: 12px; color: white; background: linear-gradient(180deg, #101b15e8, #101b1500); pointer-events: none; }
+.highlight-video-status { margin: 5px 0 0; color: #edf2eb; font-size: 9px; line-height: 1.4; }
 .highlight-demo-label { position: relative; color: #d3ff9f; font-size: 8px; font-weight: 700; letter-spacing: .8px; }
 .highlight-title { position: relative; font-family: var(--font-display); font-size: 13px; }
 .highlight-description { position: relative; display: -webkit-box; max-width: 95%; overflow: hidden; margin: 0; color: #edf2eb; font-size: 9px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
@@ -227,6 +233,7 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .player-card h3 { margin-bottom: 4px; font-size: 16px; letter-spacing: -.4px; }
 .player-team { margin-bottom: 16px; color: var(--muted); font-size: 11px; }
 .player-journey { min-height: 58px; margin-bottom: 14px; color: #626d63; font-size: 10px; line-height: 1.55; }
+.player-stats-pending { margin: 0; border-top: 1px solid var(--line); padding-top: 13px; color: var(--muted); font-size: 10px; }
 .player-stats { display: flex; border-top: 1px solid var(--line); }
 .player-stats .stat-item { flex: 1; gap: 5px; padding: 13px 10px 0 0; }
 .player-stats .stat-item + .stat-item { padding-left: 11px; border-left: 1px solid var(--line); }
