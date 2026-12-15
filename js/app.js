@@ -1,5 +1,5 @@
 // CAMADA DE DADOS: estes valores vêm de data.js e alimentam as telas.
-import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=50";
+import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=51";
 
 // CAMADA DE INTERFACE: estes seletores conectam o JavaScript aos elementos do HTML.
 const viewNames = ["tabela", "grupos", "resultados", "craques", "patrocinadores", "visao-geral", "time", "jogo"];

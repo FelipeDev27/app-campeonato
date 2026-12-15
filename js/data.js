@@ -711,6 +711,7 @@ export const players = [
     name: "Rogério",
     team: "Tchuruu Futebol Clube",
     number: null,
+    position: "Atacante",
     goals: null,
     assists: null,
     color: "#e7f2dc",
