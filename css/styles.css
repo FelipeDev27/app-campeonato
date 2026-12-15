@@ -127,22 +127,6 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .team-crest { display: grid; width: 29px; height: 29px; flex: 0 0 auto; place-items: center; border-radius: 9px; color: #3a4939; background: var(--team-color); font-family: var(--font-display); font-size: 9px; font-weight: 700; }
 .team-crest img { display: block; width: 100%; height: 100%; border-radius: 7px; object-fit: contain; }
 .team-name { color: #263129; font-weight: 600; }
-.team-mobile-points {
-  display: inline-flex;
-  margin-left: 10px;
-  align-items: center;
-  min-height: 24px;
-  border: 1px solid #bfe39a;
-  border-radius: 999px;
-  padding: 0 7px;
-  color: #315a20;
-  background: #edf7de;
-  font-size: 9px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.standings-table th:nth-child(3),
-.standings-table td:nth-child(3) { display: none; }
 .standings-row-enter { opacity: 0; animation: standings-row-in .38s ease-out both; }
 .standings-table tbody tr.is-team-highlighted { background: #edf7de; box-shadow: inset 4px 0 #78ad3c; }
 .standings-table tbody tr.is-team-highlighted .team-name { color: #29431f; }
@@ -390,7 +374,6 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
   .standings-table tbody tr.is-team-highlighted .team-name { color: #f2f5f1; }
   .position-cell { color: #a0ada2 !important; }
   .points-cell { color: #d4ff9b !important; }
-  .team-mobile-points { border-color: #5b7f42; color: #d4ff9b; background: #30452e; }
   .table-legend { border-color: var(--line); color: var(--muted); }
   .team-detail-back { min-height: 46px; padding: 10px 8px; font-size: 13px; }
   .team-detail-back:hover { color: var(--ink); }
@@ -448,14 +431,17 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
   .standings-table th { font-size: 9px; }
   .standings-table td { height: 62px; }
   .standings-table th:first-child, .standings-table td:first-child { width: 39px; }
-  .standings-table th:nth-child(n+3),
-  .standings-table td:nth-child(n+3) { display: none; }
+  .standings-table th:nth-child(n+5),
+  .standings-table td:nth-child(n+5) { display: none; }
   .standings-table th:nth-child(2),
-  .standings-table td:nth-child(2) { width: auto; }
+  .standings-table td:nth-child(2) { width: min(175px, calc(100vw - 145px)); }
+  .standings-table th:nth-child(3),
+  .standings-table td:nth-child(3) { display: table-cell; width: 32px; }
+  .standings-table th:nth-child(4),
+  .standings-table td:nth-child(4) { visibility: hidden; }
   .team-cell { gap: 8px; }
   .team-crest { width: 28px; height: 28px; }
   .team-name { min-width: 0; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
-  .team-mobile-points { display: inline-flex; margin-left: 12px; align-items: center; min-height: 27px; border: 1px solid #bfe39a; border-radius: 999px; padding: 0 8px; color: #315a20; background: #edf7de; font-size: 10px; font-weight: 800; white-space: nowrap; }
   .table-legend { gap: 12px; font-size: 10px; }
   .player-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .player-card { padding: 16px; }
