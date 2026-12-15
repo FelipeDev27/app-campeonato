@@ -191,6 +191,7 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .match-card-teams { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .match-card-team { display: flex; min-width: 0; max-width: calc((100% - 70px) / 2); flex: 0 1 auto; align-items: center; gap: 9px; font-size: 12px; font-weight: 700; }
 .match-card-team img { width: 32px; height: 32px; flex: 0 0 auto; object-fit: contain; }
+.match-card-teams .match-card-team span { min-width: 0; overflow-wrap: anywhere; }
 .match-card-teams .match-card-team:first-child { justify-content: flex-end; text-align: right; }
 .match-card-teams .match-card-team:last-child { flex-direction: row-reverse; justify-content: flex-start; text-align: left; }
 .match-card-score { font-family: var(--font-display); font-size: 19px; white-space: nowrap; }
