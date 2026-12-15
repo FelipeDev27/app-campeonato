@@ -9,9 +9,9 @@
     <title>Solo Sagrado — Campeonato</title>
     <link rel="icon" href="assets/ball.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/styles.css?v=64">
+    <link rel="stylesheet" href="css/styles.css?v=65">
     <!-- O módulo principal liga os dados (data.js) às áreas da página. -->
-    <script type="module" src="js/app.js?v=63"></script>
+    <script type="module" src="js/app.js?v=65"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
@@ -191,6 +191,18 @@
         <!-- O JavaScript atualiza o estado de conexão neste rodapé. -->
         <footer class="site-footer"><span>© Solo Sagrado</span><span>O futebol da nossa gente.</span><span class="offline-status" id="offline-status" role="status">Conectado</span></footer>
       </div>
+
+      <aside class="mobile-sponsor-ad" id="mobile-sponsor-ad" aria-label="Patrocinador em destaque" hidden>
+        <button class="mobile-sponsor-ad-button" id="mobile-sponsor-ad-link" type="button" data-view="patrocinadores">
+          <span class="mobile-sponsor-ad-logo-panel" id="mobile-sponsor-ad-logo-panel"><img class="mobile-sponsor-ad-logo" id="mobile-sponsor-ad-logo" alt=""></span>
+          <span class="mobile-sponsor-ad-copy">
+            <span class="mobile-sponsor-ad-label">PATROCINADOR EM DESTAQUE</span>
+            <strong class="mobile-sponsor-ad-name" id="mobile-sponsor-ad-name"></strong>
+            <span class="mobile-sponsor-ad-category" id="mobile-sponsor-ad-category"></span>
+          </span>
+          <span class="mobile-sponsor-ad-arrow" aria-hidden="true">→</span>
+        </button>
+      </aside>
 
       <!-- Navegação compacta para celular; reutiliza os mesmos data-view do menu lateral. -->
       <nav class="mobile-nav" aria-label="Navegação principal">

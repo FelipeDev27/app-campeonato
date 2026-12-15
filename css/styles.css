@@ -324,6 +324,7 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .site-footer { display: flex; min-height: 60px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 5.3%; border-top: 1px solid var(--line); color: #969d96; background: white; font-size: 9px; }
 .offline-status.is-offline { color: #9a5c4d; font-weight: 700; }
 .mobile-nav { display: none; }
+.mobile-sponsor-ad { display: none; }
 
 @media (min-width: 1500px) { main { padding-right: 60px; padding-left: 60px; } }
 
@@ -366,7 +367,7 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
   .status-pill, .round-badge { border-color: var(--line); color: #c6d0c7; background: #202a23; }
   .demo-status { border-color: #435a3b; color: #d4ff9b; background: #263527; }
   .team-menu-trigger, .team-menu-close, .team-menu-button, .sponsor-carousel-control { border-color: var(--line); color: var(--ink); background: #202a23; }
-  .team-menu-trigger { top: 8px; left: 135px; width: 44px; height: 44px; border-radius: 14px; box-shadow: 0 6px 18px #00000038; }
+  .team-menu-trigger { top: calc(10px + env(safe-area-inset-top)); right: 16px; left: auto; width: 44px; height: 44px; border-radius: 14px; box-shadow: 0 6px 18px #00000038; }
   .team-menu-trigger span { background: #d5e0d6; }
   .team-menu { color: var(--ink); background: #171f1a; box-shadow: 18px 0 50px #00000066; }
   .team-menu-header h2, .team-menu-button { color: var(--ink); }
@@ -420,12 +421,12 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
   .team-championship-card, .team-championship-empty { min-height: 140px; }
   .sidebar { display: none; }
   .main-column { margin-left: 0; }
-  .topbar { display: grid; height: auto; min-height: 76px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand status" "season season"; align-content: center; gap: 5px 8px; padding: 10px 17px; box-shadow: 0 4px 18px #00000018; }
+  .topbar { display: grid; height: auto; min-height: 94px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "season"; align-content: center; gap: 12px; padding: 12px 17px 14px; box-shadow: 0 4px 18px #00000018; }
   .mobile-brand { display: flex; grid-area: brand; }
   .mobile-brand .brand-mark { box-shadow: 0 0 0 4px #bafc541c; }
   .season-label { display: block; grid-area: season; font-size: 10px; letter-spacing: .8px; line-height: 1.35; }
-  .status-pill { grid-area: status; justify-self: end; padding: 7px 9px; font-size: 10px; }
-  main { min-height: calc(100vh - 122px); padding: 30px 17px 38px; }
+  .status-pill { display: none; }
+  main { min-height: calc(100vh - 148px); padding: 30px 17px 120px; }
   .page-heading { align-items: flex-start; margin-bottom: 24px; }
   h1 { font-size: 32px; }
   .page-description { max-width: 350px; font-size: 14px; line-height: 1.5; }
@@ -504,6 +505,15 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
   .mobile-nav .nav-link.is-active { color: #d7ffa7; background: #29382c; }
   .mobile-nav .nav-icon { color: #bdc8be; font-size: 21px; }
   .mobile-nav .nav-link.is-active .nav-icon { color: #bafc54; }
+  .mobile-sponsor-ad:not([hidden]) { position: fixed; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); left: 12px; z-index: 5; display: block; overflow: hidden; border: 1px solid #405344; border-radius: 14px; background: #1b241e; box-shadow: 0 8px 24px #00000048; }
+  .mobile-sponsor-ad-button { display: flex; width: 100%; min-height: 68px; align-items: center; gap: 10px; border: 0; padding: 8px 12px; color: #f2f5f1; background: transparent; text-align: left; cursor: pointer; }
+  .mobile-sponsor-ad-logo-panel { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 10px; background: var(--sponsor-color, #fff); }
+  .mobile-sponsor-ad-logo { display: block; width: 100%; height: 100%; padding: 4px; object-fit: contain; }
+  .mobile-sponsor-ad-copy { display: grid; min-width: 0; flex: 1; gap: 2px; }
+  .mobile-sponsor-ad-label { color: #bafc54; font-size: 8px; font-weight: 800; letter-spacing: .7px; }
+  .mobile-sponsor-ad-name { overflow: hidden; font-family: var(--font-display); font-size: 13px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-sponsor-ad-category { overflow: hidden; color: #a9b3aa; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-sponsor-ad-arrow { color: #bafc54; font-size: 20px; }
   .match-card-grid { grid-template-columns: 1fr; }
   .match-card-round { font-size: 10px; }
   .match-card-meta { font-size: 11px; }
@@ -520,8 +530,7 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
   .match-detail-team img { width: 48px; height: 48px; }
   .match-detail-score { font-size: 30px; }
   .match-scorer-grid { grid-template-columns: 1fr; }
-  .site-footer { margin-bottom: 78px; }
-  main { padding-bottom: 33px; }
+  .site-footer { margin-bottom: 158px; }
 }
 
 @media (max-width: 380px) {

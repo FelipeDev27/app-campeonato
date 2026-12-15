@@ -1,5 +1,5 @@
 // CAMADA DE DADOS: estes valores vêm de data.js e alimentam as telas.
-import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=52";
+import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=53";
 
 // CAMADA DE INTERFACE: estes seletores conectam o JavaScript aos elementos do HTML.
 const viewNames = ["tabela", "grupos", "resultados", "craques", "patrocinadores", "visao-geral", "time", "jogo"];
@@ -585,7 +585,9 @@ function addPlayerHighlight(media, player) {
 // Prepara os controles do carrossel e o quadro inicial dos patrocinadores.
 function renderSponsors() {
   const carousel = document.querySelector("#sponsor-carousel");
+  const mobileAd = document.querySelector("#mobile-sponsor-ad");
   carousel.hidden = sponsors.length === 0;
+  mobileAd.hidden = sponsors.length === 0;
   if (sponsors.length === 0) return;
 
   const indicators = document.querySelector("#sponsor-indicators");
@@ -620,6 +622,16 @@ function showSponsor(index) {
   logo.src = sponsor.logo;
   logo.alt = `Logo demonstrativa de ${sponsor.name}`;
   document.querySelector("#sponsor-logo-panel").style.setProperty("--sponsor-color", sponsor.color);
+  const mobileLogo = document.querySelector("#mobile-sponsor-ad-logo");
+  mobileLogo.src = sponsor.logo;
+  mobileLogo.alt = `Logo de ${sponsor.name}`;
+  document.querySelector("#mobile-sponsor-ad-logo-panel").style.setProperty("--sponsor-color", sponsor.color);
+  document.querySelector("#mobile-sponsor-ad-name").textContent = sponsor.name;
+  document.querySelector("#mobile-sponsor-ad-category").textContent = sponsor.category;
+  document.querySelector("#mobile-sponsor-ad-link").setAttribute(
+    "aria-label",
+    `Ver os parceiros do campeonato. Destaque: ${sponsor.name}.`
+  );
   document.querySelector("#sponsor-counter").textContent = `${String(currentSponsor + 1).padStart(2, "0")} / ${String(sponsors.length).padStart(2, "0")}`;
   document.querySelector("#sponsor-category").textContent = sponsor.category;
   document.querySelector("#sponsor-name").textContent = sponsor.name;
@@ -826,13 +838,16 @@ if (ads.length > 1) {
   }, 7000);
 }
 
-// O carrossel só gira na tela de patrocinadores e pausa durante hover, foco ou pedido do usuário.
+// Em telas pequenas o destaque também roda nas demais telas do aplicativo.
 if (sponsors.length > 1) {
   window.setInterval(() => {
     const carousel = document.querySelector("#sponsor-carousel");
+    const mobileAd = document.querySelector("#mobile-sponsor-ad");
     const viewIsVisible = !document.querySelector("#view-patrocinadores").hidden;
-    const hasFocus = carousel.contains(document.activeElement);
-    if (!sponsorRotationPaused && !document.hidden && viewIsVisible && !carousel.matches(":hover") && !hasFocus) {
+    const mobileView = window.matchMedia("(max-width: 700px)").matches;
+    const hasFocus = carousel.contains(document.activeElement) || mobileAd.contains(document.activeElement);
+    const isInteracting = viewIsVisible && carousel.matches(":hover");
+    if (!sponsorRotationPaused && !document.hidden && (viewIsVisible || mobileView) && !isInteracting && !hasFocus) {
       showSponsor(currentSponsor + 1);
     }
   }, 7000);
