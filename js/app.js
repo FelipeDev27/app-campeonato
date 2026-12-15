@@ -1,5 +1,5 @@
 // CAMADA DE DADOS: estes valores vêm de data.js e alimentam as telas.
-import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=51";
+import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=52";
 
 // CAMADA DE INTERFACE: estes seletores conectam o JavaScript aos elementos do HTML.
 const viewNames = ["tabela", "grupos", "resultados", "craques", "patrocinadores", "visao-geral", "time", "jogo"];
@@ -411,7 +411,7 @@ function renderPlayers() {
   if (players.length > 0) {
     summary.replaceChildren(
       makeStat("GOLS MARCADOS", String(players.reduce((total, player) => total + (Number.isFinite(player.goals) ? player.goals : 0), 0))),
-      makeStat("ASSISTÊNCIAS", String(players.reduce((total, player) => total + (Number.isFinite(player.assists) ? player.assists : 0), 0))),
+      makeStat("ASSISTÊNCIAS", String(players.reduce((total, player) => total + (!player.assistsAreFictional && Number.isFinite(player.assists) ? player.assists : 0), 0))),
       makeStat("CRAQUES EM DESTAQUE", String(players.length))
     );
   } else {
@@ -446,6 +446,9 @@ function renderPlayers() {
     const team = makeElement("p", "player-team", player.team);
     const journey = makeElement("p", "player-journey", player.journey);
     const stats = makeElement("div", "player-stats");
+    const statsNote = player.assistsAreFictional
+      ? makeElement("p", "player-stats-note", "Gols conforme os resultados cadastrados; assistências fictícias para demonstração.")
+      : null;
     if (Number.isFinite(player.goals)) stats.append(makeStat("GOLS", String(player.goals)));
     if (Number.isFinite(player.assists)) stats.append(makeStat("ASSISTÊNCIAS", String(player.assists)));
     if (Number.isFinite(player.saves)) stats.append(makeStat("DEFESAS", String(player.saves)));
@@ -454,6 +457,7 @@ function renderPlayers() {
     card.append(name, team, journey);
     if (stats.children.length > 0) {
       card.append(stats);
+      if (statsNote) card.append(statsNote);
     } else {
       card.append(makeElement("p", "player-stats-pending", "Estatísticas ainda não informadas."));
     }

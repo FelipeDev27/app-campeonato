@@ -704,7 +704,7 @@ export const matches = [
 // Anúncios são opcionais. O banner fica oculto quando não houver nenhum.
 export const ads = [];
 
-// Jogadores: goals, assists e saves só devem receber estatísticas reais.
+// Marque estatísticas fictícias para não incluí-las nos resumos de dados reais.
 // Retratos e estatísticas são opcionais; vídeos de destaque ficam em assets/highlights.
 export const players = [
   {
@@ -712,8 +712,9 @@ export const players = [
     team: "Tchuruu Futebol Clube",
     number: null,
     position: "Atacante",
-    goals: null,
-    assists: null,
+    goals: 5,
+    assists: 2,
+    assistsAreFictional: true,
     color: "#e7f2dc",
     photo: "./assets/players/rogerio.jpeg",
     journey: "Conhecido por sua raça e qualidade na hora de finalizar.",
