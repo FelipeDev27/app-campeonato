@@ -517,6 +517,7 @@ function addPlayerHighlight(media, player) {
     video.className = "player-highlight-video";
     video.controls = true;
     video.playsInline = true;
+    video.setAttribute("webkit-playsinline", "");
     video.preload = "none";
     video.setAttribute("aria-label", `Lance em vídeo de ${player.name}`);
     const source = document.createElement("source");
@@ -528,7 +529,20 @@ function addPlayerHighlight(media, player) {
     playbackStatus = makeElement("p", "highlight-video-status", "Não foi possível iniciar automaticamente. Use os controles do vídeo.");
     playbackStatus.hidden = true;
     caption.append(playbackStatus);
-    preview.append(video, caption);
+    const fullscreenButton = makeElement("button", "player-highlight-fullscreen-button", "⛶");
+    fullscreenButton.type = "button";
+    fullscreenButton.setAttribute("aria-label", `Assistir lance de ${player.name} em tela cheia`);
+    fullscreenButton.addEventListener("click", () => {
+      if (typeof video.webkitEnterFullscreen === "function") {
+        video.webkitEnterFullscreen();
+      } else if (typeof video.requestFullscreen === "function") {
+        Promise.resolve(video.requestFullscreen()).catch(() => {
+          playbackStatus.textContent = "Use o controle de tela cheia para expandir o video.";
+          playbackStatus.hidden = false;
+        });
+      }
+    });
+    preview.append(video, caption, fullscreenButton);
   } else {
     const scene = makeElement("div", "highlight-scene");
     scene.dataset.play = player.highlight.animation;
