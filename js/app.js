@@ -13,6 +13,7 @@ let sponsorRotationPaused = false;
 let previousTeamView = "tabela";
 let previousMatchView = "resultados";
 let pendingHomeReset = false;
+let pendingTeamSelection = null;
 
 // Cria elementos HTML de forma segura: o texto vai para textContent, não para HTML interpretado.
 // As funções de renderização usam este ajudante para montar a interface.
@@ -290,18 +291,11 @@ function highlightTeam(teamName) {
   document.querySelectorAll(".team-menu-button").forEach((button) => {
     button.classList.toggle("is-selected", button.dataset.team === teamName);
   });
+  pendingTeamSelection = teamName;
   closeTeamMenu();
-
-  const activeView = viewNames.find((name) => {
-    const section = document.querySelector(`#view-${name}`);
-    return section && !section.hidden;
-  });
-
-  if (activeView && activeView !== "time") previousTeamView = activeView;
-  setAppRoute("time", { teamName, sourceView: previousTeamView });
 }
 
-function openTeamMenu() {
+function showTeamMenu() {
   const menu = document.querySelector("#team-menu");
   const backdrop = document.querySelector("#team-menu-backdrop");
   const trigger = document.querySelector("#team-menu-trigger");
@@ -313,7 +307,13 @@ function openTeamMenu() {
   document.querySelector("#team-menu-close").focus();
 }
 
-function closeTeamMenu() {
+function openTeamMenu() {
+  if (document.querySelector("#team-menu").classList.contains("is-open")) return;
+  history.pushState({ ...history.state, teamMenuOpen: true }, "", window.location.hash);
+  showTeamMenu();
+}
+
+function hideTeamMenu() {
   const menu = document.querySelector("#team-menu");
   const backdrop = document.querySelector("#team-menu-backdrop");
   const trigger = document.querySelector("#team-menu-trigger");
@@ -322,6 +322,15 @@ function closeTeamMenu() {
   trigger.setAttribute("aria-expanded", "false");
   backdrop.hidden = true;
   document.body.style.overflow = "";
+  trigger.focus();
+}
+
+function closeTeamMenu() {
+  if (history.state?.teamMenuOpen) {
+    history.back();
+    return;
+  }
+  hideTeamMenu();
 }
 
 // Lê a classificação ordenada e monta uma linha por time na tabela central.
@@ -850,6 +859,27 @@ window.addEventListener("popstate", (event) => {
     pendingHomeReset = false;
     history.replaceState({ soloSagrado: true, view: "tabela", routeDepth: 0 }, "", "#tabela");
     setView("tabela");
+    return;
+  }
+  if (pendingTeamSelection) {
+    const teamName = pendingTeamSelection;
+    pendingTeamSelection = null;
+    hideTeamMenu();
+    const activeView = viewNames.find((name) => {
+      const section = document.querySelector(`#view-${name}`);
+      return section && !section.hidden;
+    });
+    if (activeView && activeView !== "time") previousTeamView = activeView;
+    setAppRoute("time", { teamName, sourceView: previousTeamView });
+    return;
+  }
+  if (event.state?.teamMenuOpen) {
+    showTeamMenu();
+    return;
+  }
+  if (document.querySelector("#team-menu").classList.contains("is-open")) {
+    hideTeamMenu();
+    if (event.state?.soloSagrado) restoreAppRoute(event.state);
     return;
   }
   if (event.state?.soloSagrado) restoreAppRoute(event.state);
