@@ -464,8 +464,11 @@ export const matches = [
       { name: "Luiz Henrique Almeida de Lima", goals: 3 },
       { name: "Diego Vinicius Cardoso", goals: 1 }
     ],
-    // A fonte oficial identifica só um dos dois gols do Braguense.
-    awayScorers: [{ name: "Alex Antonio Guadagnin", goals: 1 }]
+    // A fonte oficial identifica um gol; o autor do segundo não foi informado.
+    awayScorers: [
+      { name: "Alex Antonio Guadagnin", goals: 1 },
+      { name: "Autor não informado", goals: 1 }
+    ]
   },
   {
     phase: "5ª Rodada",

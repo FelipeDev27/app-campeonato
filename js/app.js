@@ -132,6 +132,28 @@ function renderMatchList(container, list, sourceView, emptyMessage, emptyTitle =
   container.replaceChildren(fragment);
 }
 
+function setAppRoute(view, details = {}) {
+  const state = { soloSagrado: true, view, ...details };
+  history.pushState(state, "", `#${view}`);
+  restoreAppRoute(state);
+}
+
+function restoreAppRoute(state) {
+  if (state?.view === "time" && teams.some((team) => team.name === state.teamName)) {
+    previousTeamView = state.sourceView || "tabela";
+    renderTeamDetail(state.teamName);
+    setView("time");
+    return;
+  }
+
+  if (state?.view === "jogo" && Number.isInteger(state.matchIndex) && matches[state.matchIndex]) {
+    openMatch(matches[state.matchIndex], state.sourceView || "resultados", false);
+    return;
+  }
+
+  setView(viewNames.includes(state?.view) && !["time", "jogo"].includes(state.view) ? state.view : "tabela");
+}
+
 function renderResults() {
   renderMatchList(
     document.querySelector("#results-list"),
@@ -154,7 +176,7 @@ function renderTeamMatches(teamName) {
   );
 }
 
-function openMatch(match, sourceView) {
+function openMatch(match, sourceView, addHistory = true) {
   previousMatchView = sourceView;
   document.querySelector("#match-detail-back").textContent =
     sourceView === "time" ? "← Voltar aos jogos do time" : "← Voltar a resultados";
@@ -205,8 +227,11 @@ function openMatch(match, sourceView) {
   scorers.append(scorerGrid);
   article.append(scoreLine, details, scorers);
   content.replaceChildren(article);
-  setView("jogo");
-  history.replaceState(null, "", "#jogo");
+  if (addHistory) {
+    setAppRoute("jogo", { matchIndex: matches.indexOf(match), sourceView });
+  } else {
+    setView("jogo");
+  }
 }
 
 // Monta uma lista única de times no painel lateral.
@@ -258,9 +283,7 @@ function highlightTeam(teamName) {
   });
 
   if (activeView && activeView !== "time") previousTeamView = activeView;
-  renderTeamDetail(teamName);
-  setView("time");
-  history.replaceState(null, "", "#time");
+  setAppRoute("time", { teamName, sourceView: previousTeamView });
 }
 
 function openTeamMenu() {
@@ -775,8 +798,8 @@ function updateConnectionStatus() {
 navButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const viewName = button.dataset.view;
-    setView(viewName);
-    if (window.location.hash !== `#${viewName}`) history.replaceState(null, "", `#${viewName}`);
+    if (history.state?.soloSagrado && history.state.view === viewName) return;
+    setAppRoute(viewName);
     document.querySelector("#main-content").focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
@@ -791,13 +814,10 @@ homeButtons.forEach((button) => {
 document.querySelector("#team-menu-trigger").addEventListener("click", openTeamMenu);
 document.querySelector("#team-menu-close").addEventListener("click", closeTeamMenu);
 document.querySelector("#team-menu-backdrop").addEventListener("click", closeTeamMenu);
-document.querySelector("#team-detail-back").addEventListener("click", () => {
-  setView(previousTeamView);
-  history.replaceState(null, "", `#${previousTeamView}`);
-});
-document.querySelector("#match-detail-back").addEventListener("click", () => {
-  setView(previousMatchView);
-  history.replaceState(null, "", `#${previousMatchView}`);
+document.querySelector("#team-detail-back").addEventListener("click", () => history.back());
+document.querySelector("#match-detail-back").addEventListener("click", () => history.back());
+window.addEventListener("popstate", (event) => {
+  if (event.state?.soloSagrado) restoreAppRoute(event.state);
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && document.querySelector("#team-menu").classList.contains("is-open")) {
@@ -822,7 +842,9 @@ if (ads.length > 0) {
   renderAd(ads[currentAd]);
 }
 const initialView = window.location.hash.slice(1);
-setView(viewNames.includes(initialView) && !["time", "jogo"].includes(initialView) ? initialView : "tabela");
+const startView = viewNames.includes(initialView) && !["time", "jogo"].includes(initialView) ? initialView : "tabela";
+history.replaceState({ soloSagrado: true, view: startView }, "", `#${startView}`);
+setView(startView);
 
 // EVENTOS DO NAVEGADOR: atualizam o estado da conexão quando ele muda.
 updateConnectionStatus();
