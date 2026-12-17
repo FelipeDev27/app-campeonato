@@ -12,6 +12,7 @@ let currentSponsor = 0;
 let sponsorRotationPaused = false;
 let previousTeamView = "tabela";
 let previousMatchView = "resultados";
+let pendingHomeReset = false;
 
 // Cria elementos HTML de forma segura: o texto vai para textContent, não para HTML interpretado.
 // As funções de renderização usam este ajudante para montar a interface.
@@ -133,7 +134,21 @@ function renderMatchList(container, list, sourceView, emptyMessage, emptyTitle =
 }
 
 function setAppRoute(view, details = {}) {
-  const state = { soloSagrado: true, view, ...details };
+  if (view === "tabela") {
+    const currentDepth = history.state?.soloSagrado ? history.state.routeDepth || 0 : 0;
+    if (currentDepth > 0) {
+      pendingHomeReset = true;
+      history.go(-currentDepth);
+      return;
+    }
+    const homeState = { soloSagrado: true, view: "tabela", routeDepth: 0 };
+    history.replaceState(homeState, "", "#tabela");
+    setView("tabela");
+    return;
+  }
+
+  const currentDepth = history.state?.soloSagrado ? history.state.routeDepth || 0 : 0;
+  const state = { soloSagrado: true, view, routeDepth: currentDepth + 1, ...details };
   history.pushState(state, "", `#${view}`);
   restoreAppRoute(state);
 }
@@ -831,6 +846,12 @@ document.querySelector("#team-menu-backdrop").addEventListener("click", closeTea
 document.querySelector("#team-detail-back").addEventListener("click", () => history.back());
 document.querySelector("#match-detail-back").addEventListener("click", () => history.back());
 window.addEventListener("popstate", (event) => {
+  if (pendingHomeReset) {
+    pendingHomeReset = false;
+    history.replaceState({ soloSagrado: true, view: "tabela", routeDepth: 0 }, "", "#tabela");
+    setView("tabela");
+    return;
+  }
   if (event.state?.soloSagrado) restoreAppRoute(event.state);
 });
 document.addEventListener("keydown", (event) => {
@@ -857,7 +878,7 @@ if (ads.length > 0) {
 }
 const initialView = window.location.hash.slice(1);
 const startView = viewNames.includes(initialView) && !["time", "jogo"].includes(initialView) ? initialView : "tabela";
-history.replaceState({ soloSagrado: true, view: startView }, "", `#${startView}`);
+history.replaceState({ soloSagrado: true, view: startView, routeDepth: 0 }, "", `#${startView}`);
 setView(startView);
 
 // EVENTOS DO NAVEGADOR: atualizam o estado da conexão quando ele muda.
