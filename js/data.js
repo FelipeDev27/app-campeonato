@@ -18,17 +18,17 @@ export const groupStandings = {
 };
 
 const teamProfiles = [
-  { name: "América Campinense", short: "AC", color: "#e7f2dc", crest: "./assets/teams/Gemini_Generated_Image_nfswlrnfswlrnfsw (3).jpeg?v=2" },
-  { name: "Araçatuba F.C", short: "AF", color: "#e4ebff", crest: "./assets/teams/Gemini_Generated_Image_nfswlrnfswlrnfsw (2).jpeg?v=2" },
-  { name: "Braguense Master", short: "BM", color: "#fff1d8", crest: "./assets/teams/Gemini_Generated_Image_nfswlrnfswlrnfsw (1).jpeg?v=2" },
-  { name: "Campinense F.C", short: "CF", color: "#f6e2e8", crest: "./assets/teams/Gemini_Generated_Image_nfswlrnfswlrnfsw.jpeg?v=2" },
-  { name: "Engenho Velho F.C", short: "EV", color: "#e2f4f1", crest: "./assets/teams/Gemini_Generated_Image_4856wg4856wg4856 (3).jpeg?v=2" },
-  { name: "Esperafico UTB Campinense", short: "EU", color: "#f5eadc", crest: "./assets/teams/Gemini_Generated_Image_4856wg4856wg4856 (2).jpeg?v=2" },
-  { name: "Fox Futebol Clube", short: "FF", color: "#e8e8e8", crest: "./assets/teams/Gemini_Generated_Image_4856wg4856wg4856 (1).jpeg?v=2" },
-  { name: "Juventus F.C", short: "JF", color: "#e5eddb", crest: "./assets/teams/Gemini_Generated_Image_4856wg4856wg4856.jpeg?v=2" },
-  { name: "Motta F.C", short: "MF", color: "#f1e4dc", crest: "./assets/teams/motta-fc.jpeg?v=2" },
-  { name: "Skemetrepy's F.C", short: "SF", color: "#ece4f4", crest: "./assets/teams/Gemini_Generated_Image_88zto988zto988zt (1).jpeg?v=2" },
-  { name: "Tchuruu Futebol Clube", short: "TF", color: "#e8edf0", crest: "./assets/teams/Gemini_Generated_Image_88zto988zto988zt.jpeg?v=2" }
+  { name: "América Campinense", short: "AC", color: "#e7f2dc", crest: "./assets/teams/america-campinense.png" },
+  { name: "Araçatuba F.C", short: "AF", color: "#e4ebff", crest: "./assets/teams/aracatuba-fc.png" },
+  { name: "Braguense Master", short: "BM", color: "#fff1d8", crest: "./assets/teams/braguense-master.png" },
+  { name: "Campinense F.C", short: "CF", color: "#f6e2e8", crest: "./assets/teams/campinense-fc.png" },
+  { name: "Engenho Velho F.C", short: "EV", color: "#e2f4f1", crest: "./assets/teams/engenho-velho-fc.png" },
+  { name: "Esperafico UTB Campinense", short: "EU", color: "#f5eadc", crest: "./assets/teams/esperafico-utb-campinense.png" },
+  { name: "Fox Futebol Clube", short: "FF", color: "#e8e8e8", crest: "./assets/teams/fox-futebol-clube.png" },
+  { name: "Juventus F.C", short: "JF", color: "#e5eddb", crest: "./assets/teams/juventus-fc.png" },
+  { name: "Motta F.C", short: "MF", color: "#f1e4dc", crest: "./assets/teams/motta-fc.png" },
+  { name: "Skemetrepy's F.C", short: "SF", color: "#ece4f4", crest: "./assets/teams/skemetrepys-fc.png" },
+  { name: "Tchuruu Futebol Clube", short: "TF", color: "#e8edf0", crest: "./assets/teams/tchuruu-futebol-clube.png" }
 ];
 
 const teamProfileByName = new Map(teamProfiles.map((team) => [team.name, team]));
