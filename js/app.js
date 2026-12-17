@@ -489,7 +489,7 @@ function renderPlayers() {
     if (Number.isInteger(player.number)) {
       media.append(makeElement("span", "player-rank", `#${String(player.number).padStart(2, "0")}`));
     }
-    if (player.highlight) addPlayerHighlight(media, player);
+    if (player.highlight) addPlayerHighlight(media, player, card);
     const position = player.position ? makeElement("p", "eyebrow player-position", player.position) : null;
     const name = makeElement("h3", "", player.name);
     const team = makeElement("p", "player-team", player.team);
@@ -523,7 +523,7 @@ function makeStat(label, value) {
 }
 
 // Mostra animações ilustrativas ou reproduz lances reais no hover e no toque.
-function addPlayerHighlight(media, player) {
+function addPlayerHighlight(media, player, playerCard) {
   const isVideoHighlight = Boolean(player.highlight.video);
   const button = makeElement("button", "player-highlight-button", "▶ LANCE");
   button.type = "button";
@@ -593,6 +593,7 @@ function addPlayerHighlight(media, player) {
   const setPlaying = (isPlaying, startVideo = false, mutedPlayback = false) => {
     preview.hidden = !isPlaying;
     media.classList.toggle("is-highlight-playing", isPlaying);
+    if (isVideoHighlight && playerCard) playerCard.classList.toggle("is-video-highlight-active", isPlaying);
     button.setAttribute("aria-expanded", String(isPlaying));
     button.setAttribute("aria-label", `${isVideoHighlight ? (isPlaying ? "Parar" : "Assistir") : (isPlaying ? "Ocultar" : "Exibir")} ${isVideoHighlight ? "lance" : "lance fictício"} de ${player.name}`);
     button.textContent = isPlaying ? "■ PARAR" : "▶ LANCE";
@@ -612,12 +613,10 @@ function addPlayerHighlight(media, player) {
   };
   button.setAttribute("aria-controls", preview.id);
 
-  if (video) {
-    media.addEventListener("click", (event) => {
-      if (event.target.closest("button, video")) return;
-      setPlaying(true, true);
-    });
-  }
+  media.addEventListener("click", (event) => {
+    if (event.target.closest("button, video")) return;
+    setPlaying(true, isVideoHighlight);
+  });
   media.addEventListener("pointerenter", (event) => {
     if (event.pointerType === "mouse") setPlaying(true, isVideoHighlight, isVideoHighlight);
   });
