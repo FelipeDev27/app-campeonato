@@ -309,7 +309,11 @@ function showTeamMenu() {
 
 function openTeamMenu() {
   if (document.querySelector("#team-menu").classList.contains("is-open")) return;
-  history.pushState({ ...history.state, teamMenuOpen: true }, "", window.location.hash);
+  history.pushState(
+    { ...history.state, teamMenuOpen: true },
+    "",
+    `${window.location.pathname}${window.location.search}#menu-times`
+  );
   showTeamMenu();
 }
 
