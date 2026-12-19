@@ -6,35 +6,31 @@
     <meta name="theme-color" content="#111713">
     <meta name="description" content="Acompanhe a tabela, os craques e os patrocinadores do campeonato.">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-    <title>Solo Sagrado — Campeonato</title>
+    <title>FutBrasil Várzea Pro — Campeonato</title>
     <link rel="icon" href="assets/ball.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/styles.css?v=70">
+    <link rel="preload" as="image" href="assets/futbrasil-varzea-pro.jpg">
+    <link rel="stylesheet" href="css/styles.css?v=81">
     <!-- O módulo principal liga os dados (data.js) às áreas da página. -->
-    <script type="module" src="js/app.js?v=72"></script>
+    <script type="module" src="js/app.js?v=83"></script>
   </head>
-  <body>
+  <body class="is-starting">
+    <section class="app-splash" id="app-splash" role="status" aria-live="polite" aria-label="Abrindo o aplicativo">
+      <img class="app-splash-logo" src="assets/futbrasil-varzea-pro.jpg" alt="FutBrasil Várzea Pro" width="1024" height="1024" fetchpriority="high">
+      <span class="app-splash-count" id="app-splash-count" aria-hidden="true">1</span>
+      <span class="app-splash-progress" aria-hidden="true"><span></span></span>
+    </section>
     <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
-    <button class="team-menu-trigger" id="team-menu-trigger" type="button" aria-controls="team-menu" aria-expanded="false" aria-label="Abrir lista de times">
-      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-    </button>
-    <div class="team-menu-backdrop" id="team-menu-backdrop" hidden></div>
-    <aside class="team-menu" id="team-menu" aria-label="Times do campeonato" aria-hidden="true">
-      <div class="team-menu-header">
-        <div><p class="eyebrow">CAMPEONATO</p><h2>Times</h2></div>
-        <button class="team-menu-close" id="team-menu-close" type="button" aria-label="Fechar lista de times">×</button>
-      </div>
-      <div class="team-series" id="team-series"></div>
-    </aside>
-    <div class="app-shell">
+    <div class="app-shell" inert>
       <!-- Navegação para telas maiores; data-view é lido pelos eventos em app.js. -->
       <aside class="sidebar" aria-label="Navegação principal">
         <button class="brand" type="button" data-home aria-label="Voltar para a página inicial">
-          <span class="brand-mark" aria-hidden="true">SS</span>
-          <span class="brand-copy"><strong>solo sagrado</strong><small>FUTEBOL DE VERDADE</small></span>
+          <span class="brand-mark" aria-hidden="true">FB</span>
+          <span class="brand-copy"><strong>FutBrasil</strong><small>VÁRZEA PRO</small></span>
         </button>
         <p class="nav-label">CAMPEONATO</p>
         <nav class="main-nav" aria-label="Seções do aplicativo">
+          <button class="nav-link" type="button" data-view="times"><span class="nav-icon" aria-hidden="true">◉</span>Times</button>
           <button class="nav-link is-active" type="button" data-view="tabela" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Tabela</button>
           <button class="nav-link" type="button" data-view="grupos"><span class="nav-icon" aria-hidden="true">▤</span>Grupos</button>
           <button class="nav-link" type="button" data-view="resultados"><span class="nav-icon" aria-hidden="true">◷</span>Resultados</button>
@@ -51,7 +47,7 @@
       <div class="main-column">
         <header class="topbar">
           <button class="mobile-brand" type="button" data-home aria-label="Voltar para a página inicial">
-            <span class="brand-mark" aria-hidden="true">SS</span><strong>solo sagrado</strong>
+            <span class="brand-mark" aria-hidden="true">FB</span><strong>FutBrasil</strong>
           </button>
           <p class="season-label">Copa Campina - Série Legends 2026</p>
           <span class="status-pill demo-status"><span aria-hidden="true"></span>CLASSIFICAÇÃO · CAMPEONATO MUNICIPAL</span>
@@ -59,6 +55,13 @@
 
         <main id="main-content" tabindex="-1">
           <!-- Cada view é uma tela. O app.js mostra uma por vez usando o id view-<nome>. -->
+          <section class="view-section" id="view-times" aria-labelledby="teams-title" hidden>
+            <div class="page-heading">
+              <div><p class="eyebrow">CAMPEONATO MUNICIPAL</p><h1 id="teams-title">Times participantes</h1><p class="page-description">Conheça as equipes desta edição.</p></div>
+            </div>
+            <div class="participant-team-grid" id="participant-team-grid"></div>
+          </section>
+
           <section class="view-section is-visible" id="view-tabela" aria-labelledby="page-title">
             <div class="page-heading">
               <div><p class="eyebrow">CAMPEONATO MUNICIPAL</p><h1 id="page-title">Tabela Geral</h1></div>
@@ -69,7 +72,7 @@
               <span class="banner-decoration" aria-hidden="true">⚽</span>
             </section>
             <div class="section-toolbar">
-              <div><h2>Classificação Geral</h2></div>
+              <div><h2>Classificação</h2></div>
             </div>
             <div class="table-wrap">
               <table class="standings-table">
@@ -99,6 +102,13 @@
                 </div>
               </div>
             </div>
+            <section class="team-roster-section" aria-labelledby="team-roster-title">
+              <div class="section-toolbar roster-toolbar">
+                <div><p class="eyebrow">ELENCO DO TIME</p><h2 id="team-roster-title">Titulares</h2></div>
+                <span class="roster-formation">TÁTICA · 4-3-3</span>
+              </div>
+              <div class="roster-layout" id="team-roster"></div>
+            </section>
             <section class="team-matches-section" aria-labelledby="team-matches-title">
               <div class="section-toolbar">
                 <div><h2 id="team-matches-title">Resultados desde a 1ª rodada</h2></div>
@@ -189,7 +199,7 @@
         </main>
 
         <!-- O JavaScript atualiza o estado de conexão neste rodapé. -->
-        <footer class="site-footer"><span>© Solo Sagrado</span><span>O futebol da nossa gente.</span><span class="offline-status" id="offline-status" role="status">Conectado</span></footer>
+        <footer class="site-footer"><span>© FutBrasil Várzea Pro</span><span>O futebol da nossa gente.</span><span class="offline-status" id="offline-status" role="status">Conectado</span></footer>
       </div>
 
       <aside class="mobile-sponsor-ad" id="mobile-sponsor-ad" aria-label="Patrocinador em destaque" hidden>
@@ -206,6 +216,7 @@
 
       <!-- Navegação compacta para celular; reutiliza os mesmos data-view do menu lateral. -->
       <nav class="mobile-nav" aria-label="Navegação principal">
+        <button class="nav-link" type="button" data-view="times"><span class="nav-icon" aria-hidden="true">◉</span><span>Times</span></button>
         <button class="nav-link is-active" type="button" data-view="tabela" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span><span>Tabela</span></button>
         <button class="nav-link" type="button" data-view="grupos"><span class="nav-icon" aria-hidden="true">▤</span><span>Grupos</span></button>
         <button class="nav-link" type="button" data-view="resultados"><span class="nav-icon" aria-hidden="true">◷</span><span>Jogos</span></button>

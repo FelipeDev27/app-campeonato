@@ -1,8 +1,10 @@
 // CAMADA DE DADOS: estes valores vêm de data.js e alimentam as telas.
 import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=54";
 
+const appBootStartedAt = performance.now();
+
 // CAMADA DE INTERFACE: estes seletores conectam o JavaScript aos elementos do HTML.
-const viewNames = ["tabela", "grupos", "resultados", "craques", "patrocinadores", "visao-geral", "time", "jogo"];
+const viewNames = ["times", "tabela", "grupos", "resultados", "craques", "patrocinadores", "visao-geral", "time", "jogo"];
 const standingsBody = document.querySelector("#standings-body");
 const navButtons = document.querySelectorAll("[data-view]");
 const homeButtons = document.querySelectorAll("[data-home]");
@@ -13,7 +15,6 @@ let sponsorRotationPaused = false;
 let previousTeamView = "tabela";
 let previousMatchView = "resultados";
 let pendingHomeReset = false;
-let pendingTeamSelection = null;
 
 // Cria elementos HTML de forma segura: o texto vai para textContent, não para HTML interpretado.
 // As funções de renderização usam este ajudante para montar a interface.
@@ -44,6 +45,7 @@ function renderTeamDetail(teamName) {
     crest.textContent = team.short;
   }
 
+  renderTeamRoster();
   renderTeamMatches(teamName);
 }
 
@@ -192,6 +194,82 @@ function renderTeamMatches(teamName) {
   );
 }
 
+function createRosterPlayer(player, variant) {
+  const card = makeElement("div", `roster-player roster-player--${variant}`);
+  const photo = makeElement("span", "roster-photo");
+  photo.setAttribute("aria-hidden", "true");
+  photo.append(makeElement("span", "roster-photo-empty"));
+  card.append(
+    makeElement("span", "roster-shirt-number", String(player.number)),
+    photo,
+    makeElement("strong", "roster-player-name", player.name),
+    makeElement("small", "roster-player-role", player.role)
+  );
+  return card;
+}
+
+function renderTeamRoster() {
+  const lines = [
+    [
+      { number: 7, name: "Jogador 07", role: "Atacante" },
+      { number: 9, name: "Jogador 09", role: "Atacante" },
+      { number: 11, name: "Jogador 11", role: "Atacante" }
+    ],
+    [
+      { number: 8, name: "Jogador 08", role: "Meio-campo" },
+      { number: 10, name: "Jogador 10", role: "Meio-campo" },
+      { number: 6, name: "Jogador 06", role: "Meio-campo" }
+    ],
+    [
+      { number: 2, name: "Jogador 02", role: "Defesa" },
+      { number: 3, name: "Jogador 03", role: "Defesa" },
+      { number: 4, name: "Jogador 04", role: "Defesa" },
+      { number: 5, name: "Jogador 05", role: "Defesa" }
+    ],
+    [{ number: 1, name: "Jogador 01", role: "Goleiro" }]
+  ];
+  const field = makeElement("section", "roster-field");
+  field.setAttribute("aria-label", "Campo com a formação titular ilustrativa");
+  field.append(
+    makeElement("span", "roster-field-markings"),
+    makeElement("span", "roster-goal-area roster-goal-area--top"),
+    makeElement("span", "roster-goal-area roster-goal-area--bottom")
+  );
+  lines.forEach((playersInLine, index) => {
+    const line = makeElement("div", `roster-line roster-line--${index + 1}`);
+    playersInLine.forEach((player) => line.append(createRosterPlayer(player, "field")));
+    field.append(line);
+  });
+
+  const reserves = makeElement("section", "roster-panel roster-reserves");
+  reserves.append(makeElement("h3", "roster-panel-title", "Reservas"));
+  const reserveGrid = makeElement("div", "roster-reserve-grid");
+  for (let number = 12; number <= 22; number += 1) {
+    reserveGrid.append(createRosterPlayer({
+      number,
+      name: `Jogador ${String(number).padStart(2, "0")}`,
+      role: "Reserva"
+    }, "reserve"));
+  }
+  reserves.append(reserveGrid);
+
+  const staff = makeElement("section", "roster-panel roster-staff");
+  staff.append(makeElement("h3", "roster-panel-title", "Comissão técnica"));
+  const staffGrid = makeElement("div", "roster-staff-grid");
+  for (let index = 1; index <= 3; index += 1) {
+    staffGrid.append(createRosterPlayer({
+      number: "•",
+      name: `Integrante ${index}`,
+      role: "Comissão"
+    }, "staff"));
+  }
+  staff.append(staffGrid);
+
+  const side = makeElement("div", "roster-side");
+  side.append(reserves, staff);
+  document.querySelector("#team-roster").replaceChildren(field, side);
+}
+
 function openMatch(match, sourceView, addHistory = true) {
   previousMatchView = sourceView;
   document.querySelector("#match-detail-back").textContent =
@@ -250,91 +328,31 @@ function openMatch(match, sourceView, addHistory = true) {
   }
 }
 
-// Monta uma lista única de times no painel lateral.
-function renderTeamMenu() {
-  const container = document.querySelector("#team-series");
-  const block = makeElement("section", "team-series-block");
-  block.append(makeElement("h3", "team-series-title", "Times do campeonato"));
-
-  const grid = makeElement("div", "team-series-grid");
-  teams.forEach((team) => {
-    const button = makeElement("button", "team-menu-button");
+// Monta a tela com os clubes participantes; cada cartão abre os jogos do time.
+function renderParticipatingTeams() {
+  const grid = document.querySelector("#participant-team-grid");
+  const cards = teams.map((team) => {
+    const button = makeElement("button", "participant-team-card");
     button.type = "button";
-    button.dataset.team = team.name;
-    button.setAttribute("title", team.name);
     button.setAttribute("aria-label", `Ver jogos de ${team.name}`);
 
-    const crest = makeElement("span", "team-menu-crest", team.crest ? "" : team.short);
+    const crest = makeElement("span", "participant-team-crest", team.crest ? "" : team.short);
     crest.style.setProperty("--team-color", team.color);
     if (team.crest) {
       const image = document.createElement("img");
       image.src = team.crest;
-      image.alt = team.name;
-      image.title = team.name;
+      image.alt = "";
       image.loading = "lazy";
-      crest.replaceChildren(image);
+      crest.append(image);
     }
 
-    button.append(crest, makeElement("span", "team-menu-name", team.name));
-    button.addEventListener("click", () => highlightTeam(team.name));
-    grid.append(button);
+    const copy = makeElement("span", "participant-team-copy");
+    copy.append(makeElement("strong", "", team.name), makeElement("small", "", "Abrir elenco →"));
+    button.append(crest, copy);
+    button.addEventListener("click", () => setAppRoute("time", { teamName: team.name, sourceView: "times" }));
+    return button;
   });
-
-  block.append(grid);
-  container.replaceChildren(block);
-}
-
-function highlightTeam(teamName) {
-  document.querySelectorAll("[data-team]").forEach((element) => {
-    if (element.matches("tr")) element.classList.toggle("is-team-highlighted", element.dataset.team === teamName);
-  });
-  document.querySelectorAll(".team-menu-button").forEach((button) => {
-    button.classList.toggle("is-selected", button.dataset.team === teamName);
-  });
-  pendingTeamSelection = teamName;
-  closeTeamMenu();
-}
-
-function showTeamMenu() {
-  const menu = document.querySelector("#team-menu");
-  const backdrop = document.querySelector("#team-menu-backdrop");
-  const trigger = document.querySelector("#team-menu-trigger");
-  backdrop.hidden = false;
-  menu.classList.add("is-open");
-  menu.setAttribute("aria-hidden", "false");
-  trigger.setAttribute("aria-expanded", "true");
-  document.body.style.overflow = "hidden";
-  document.querySelector("#team-menu-close").focus();
-}
-
-function openTeamMenu() {
-  if (document.querySelector("#team-menu").classList.contains("is-open")) return;
-  history.pushState(
-    { ...history.state, teamMenuOpen: true },
-    "",
-    `${window.location.pathname}${window.location.search}#menu-times`
-  );
-  showTeamMenu();
-}
-
-function hideTeamMenu() {
-  const menu = document.querySelector("#team-menu");
-  const backdrop = document.querySelector("#team-menu-backdrop");
-  const trigger = document.querySelector("#team-menu-trigger");
-  menu.classList.remove("is-open");
-  menu.setAttribute("aria-hidden", "true");
-  trigger.setAttribute("aria-expanded", "false");
-  backdrop.hidden = true;
-  document.body.style.overflow = "";
-  trigger.focus();
-}
-
-function closeTeamMenu() {
-  if (history.state?.teamMenuOpen) {
-    history.back();
-    return;
-  }
-  hideTeamMenu();
+  grid.replaceChildren(...cards);
 }
 
 // Lê a classificação ordenada e monta uma linha por time na tabela central.
@@ -347,8 +365,10 @@ function renderStandings() {
     row.classList.add("standings-row-enter");
     if (index < 4) row.classList.add("is-qualified");
     if (index >= teams.length - 2) row.classList.add("is-relegation");
+    if (index < 3) row.classList.add(`is-podium-${index + 1}`);
 
-    const position = makeElement("td", "position-cell", String(index + 1).padStart(2, "0"));
+    const position = makeElement("td", "position-cell");
+    position.append(makeElement("span", "rank-badge", String(index + 1).padStart(2, "0")));
     const teamCell = makeElement("td", "team-cell");
     const crest = makeElement("span", "team-crest");
     crest.style.setProperty("--team-color", team.color);
@@ -376,7 +396,9 @@ function renderStandings() {
       team.goalsAgainst,
       team.goalsFor - team.goalsAgainst
     ].forEach((value, valueIndex) => {
-      row.append(makeElement("td", valueIndex === 0 ? "points-cell" : "", String(value)));
+      const cell = makeElement("td", valueIndex === 0 ? "points-cell" : "");
+      cell.append(valueIndex === 0 ? makeElement("span", "points-badge", String(value)) : document.createTextNode(String(value)));
+      row.append(cell);
     });
     fragment.append(row);
   });
@@ -704,7 +726,7 @@ function showSponsor(index) {
 
   const action = createWhatsAppAction(
     sponsor.phone,
-    `Olá, ${sponsor.name}! Vi o perfil da sua empresa no Solo Sagrado.`,
+    `Olá, ${sponsor.name}! Vi o perfil da sua empresa no FutBrasil Várzea Pro.`,
     "button button-whatsapp",
     `Conversar com ${sponsor.name} pelo WhatsApp`
   );
@@ -778,7 +800,7 @@ function renderChart() {
 function renderAdvertiseCallout() {
   const action = createWhatsAppAction(
     "",
-    "Olá! Tenho interesse em anunciar no Solo Sagrado. Poderiam me apresentar as opções?",
+    "Olá! Tenho interesse em anunciar no FutBrasil Várzea Pro. Poderiam me apresentar as opções?",
     "button button-whatsapp",
     "Quero anunciar pelo WhatsApp",
     "Quero anunciar"
@@ -790,6 +812,8 @@ function renderAdvertiseCallout() {
 // O nome recebido precisa corresponder a um item de viewNames e a uma seção no index.html.
 function setView(viewName) {
   if (!viewNames.includes(viewName)) return;
+  document.body.classList.toggle("is-team-roster", viewName === "time");
+  const selectedNavView = viewName === "time" ? previousTeamView : viewName === "jogo" ? previousMatchView : viewName;
   viewNames.forEach((name) => {
     const section = document.querySelector(`#view-${name}`);
     const isActive = name === viewName;
@@ -797,13 +821,13 @@ function setView(viewName) {
     section.classList.toggle("is-visible", isActive);
   });
   navButtons.forEach((button) => {
-    const isActive = button.dataset.view === viewName;
+    const isActive = button.dataset.view === selectedNavView;
     button.classList.toggle("is-active", isActive);
     if (isActive) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
   const title = document.querySelector(`#view-${viewName} h1`);
-  if (title) document.title = `${title.textContent} — Solo Sagrado`;
+  if (title) document.title = `${title.textContent} — FutBrasil Várzea Pro`;
 }
 
 // Atualiza o banner com os dados do anúncio que está ativo.
@@ -812,7 +836,7 @@ function renderAd(ad) {
   document.querySelector("#ad-description").textContent = ad.description;
   const action = createWhatsAppAction(
     ad.phone,
-    `Olá, ${ad.sponsor}! Vi o anúncio no Solo Sagrado.`,
+    `Olá, ${ad.sponsor}! Vi o anúncio no FutBrasil Várzea Pro.`,
     "banner-action",
     `Conheça ${ad.sponsor} pelo WhatsApp`
   );
@@ -851,10 +875,6 @@ homeButtons.forEach((button) => {
   button.addEventListener("click", () => tableButton.click());
 });
 
-// Menu lateral dos times: abre pelo hambúrguer, fecha no X, pelo fundo ou com Escape.
-document.querySelector("#team-menu-trigger").addEventListener("click", openTeamMenu);
-document.querySelector("#team-menu-close").addEventListener("click", closeTeamMenu);
-document.querySelector("#team-menu-backdrop").addEventListener("click", closeTeamMenu);
 document.querySelector("#team-detail-back").addEventListener("click", () => history.back());
 document.querySelector("#match-detail-back").addEventListener("click", () => history.back());
 window.addEventListener("popstate", (event) => {
@@ -864,41 +884,14 @@ window.addEventListener("popstate", (event) => {
     setView("tabela");
     return;
   }
-  if (pendingTeamSelection) {
-    const teamName = pendingTeamSelection;
-    pendingTeamSelection = null;
-    hideTeamMenu();
-    const activeView = viewNames.find((name) => {
-      const section = document.querySelector(`#view-${name}`);
-      return section && !section.hidden;
-    });
-    if (activeView && activeView !== "time") previousTeamView = activeView;
-    setAppRoute("time", { teamName, sourceView: previousTeamView });
-    return;
-  }
-  if (event.state?.teamMenuOpen) {
-    showTeamMenu();
-    return;
-  }
-  if (document.querySelector("#team-menu").classList.contains("is-open")) {
-    hideTeamMenu();
-    if (event.state?.soloSagrado) restoreAppRoute(event.state);
-    return;
-  }
   if (event.state?.soloSagrado) restoreAppRoute(event.state);
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && document.querySelector("#team-menu").classList.contains("is-open")) {
-    closeTeamMenu();
-    document.querySelector("#team-menu-trigger").focus();
-  }
 });
 
 // INICIALIZAÇÃO: desenha os dados primeiro e depois escolhe a tela inicial.
 // Para adicionar uma nova tela, veja o passo a passo "Como adicionar uma funcionalidade" no README.
 renderStandings();
 renderGroupStandings();
-renderTeamMenu();
+renderParticipatingTeams();
 renderResults();
 renderPlayers();
 renderSponsors();
@@ -913,6 +906,24 @@ const initialView = window.location.hash.slice(1);
 const startView = viewNames.includes(initialView) && !["time", "jogo"].includes(initialView) ? initialView : "tabela";
 history.replaceState({ soloSagrado: true, view: startView, routeDepth: 0 }, "", `#${startView}`);
 setView(startView);
+
+// Conta ate quatro em 0,8 segundo e libera o app assim que a transicao termina.
+const splash = document.querySelector("#app-splash");
+const splashCount = document.querySelector("#app-splash-count");
+const splashDuration = 800;
+const splashRemaining = Math.max(0, splashDuration - (performance.now() - appBootStartedAt));
+const splashCountdown = window.setInterval(() => {
+  const elapsed = performance.now() - appBootStartedAt;
+  const count = Math.min(4, Math.floor(elapsed / (splashDuration / 4)) + 1);
+  splashCount.textContent = String(count);
+  if (elapsed >= splashDuration) window.clearInterval(splashCountdown);
+}, 100);
+window.setTimeout(() => {
+  splash.classList.add("is-exiting");
+  document.body.classList.remove("is-starting");
+  document.querySelector(".app-shell").inert = false;
+  window.setTimeout(() => splash.remove(), 260);
+}, splashRemaining);
 
 // EVENTOS DO NAVEGADOR: atualizam o estado da conexão quando ele muda.
 updateConnectionStatus();

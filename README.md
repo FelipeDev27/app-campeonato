@@ -1,4 +1,4 @@
-# Solo Sagrado
+# FutBrasil Várzea Pro
 
 Aplicação de campeonato municipal construída com HTML, CSS e JavaScript nativo. A interface é um PWA instalável e oferece suporte offline para a estrutura e os dados cadastrados.
 
