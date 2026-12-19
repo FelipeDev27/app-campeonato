@@ -898,6 +898,7 @@ function renderAdvertiseCallout() {
 function setView(viewName) {
   if (!viewNames.includes(viewName)) return;
   document.body.classList.toggle("is-team-roster", viewName === "time");
+  document.body.classList.toggle("is-participant-list", viewName === "times");
   const selectedNavView = viewName === "time" ? previousTeamView : viewName === "jogo" ? previousMatchView : viewName;
   viewNames.forEach((name) => {
     const section = document.querySelector(`#view-${name}`);
