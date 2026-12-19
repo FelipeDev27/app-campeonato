@@ -494,6 +494,9 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
   .is-participant-list main { min-height: 0; padding-bottom: 20px; }
   .is-participant-list .main-column { padding-bottom: 158px; }
   .is-participant-list .site-footer { margin-bottom: 0; }
+  .is-table-view main { min-height: 0; padding-bottom: 20px; }
+  .is-table-view .main-column { padding-bottom: 158px; }
+  .is-table-view .site-footer { margin-bottom: 0; }
   .page-heading { align-items: flex-start; margin-bottom: 24px; }
   h1 { font-size: 32px; }
   .page-description { max-width: 350px; font-size: 14px; line-height: 1.5; }

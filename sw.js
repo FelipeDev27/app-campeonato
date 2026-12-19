@@ -1,12 +1,12 @@
 // CAMADA PWA: o service worker cuida do cache para permitir que o app abra sem internet.
 // Ao mudar os arquivos que devem ser baixados no primeiro acesso, atualize também esta lista.
-const CACHE_NAME = "solo-sagrado-v112";
+const CACHE_NAME = "solo-sagrado-v113";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=2",
-  "./css/styles.css?v=92",
-  "./js/app.js?v=95",
+  "./css/styles.css?v=93",
+  "./js/app.js?v=96",
   "./js/data.js?v=55",
   "./assets/ball.svg",
   "./assets/futbrasil-varzea-pro.jpg",
