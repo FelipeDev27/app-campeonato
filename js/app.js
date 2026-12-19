@@ -33,6 +33,7 @@ function renderTeamDetail(teamName) {
   document.querySelector("#team-detail-series").textContent = "TIME DO CAMPEONATO";
 
   const crest = document.querySelector("#team-detail-crest");
+  crest.classList.toggle("is-cutout", team.name === "Braguense Master");
   crest.style.setProperty("--team-color", team.color);
   crest.replaceChildren();
   if (team.crest) {
@@ -414,6 +415,7 @@ function renderParticipatingTeams() {
     button.setAttribute("aria-label", `Ver jogos de ${team.name}`);
 
     const crest = makeElement("span", "participant-team-crest", team.crest ? "" : team.short);
+    crest.classList.toggle("is-cutout", team.name === "Braguense Master");
     crest.style.setProperty("--team-color", team.color);
     if (team.crest) {
       const image = document.createElement("img");
@@ -448,6 +450,7 @@ function renderStandings() {
     position.append(makeElement("span", "rank-badge", String(index + 1).padStart(2, "0")));
     const teamCell = makeElement("td", "team-cell");
     const crest = makeElement("span", "team-crest");
+    crest.classList.toggle("is-cutout", team.name === "Braguense Master");
     crest.style.setProperty("--team-color", team.color);
     if (team.crest) {
       const image = document.createElement("img");
@@ -512,6 +515,7 @@ function renderGroupStandings() {
 
       const teamCell = makeElement("td", "team-cell");
       const crest = makeElement("span", "team-crest");
+      crest.classList.toggle("is-cutout", team.name === "Braguense Master");
       crest.style.setProperty("--team-color", team.color);
       if (team.crest) {
         const image = document.createElement("img");
