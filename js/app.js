@@ -1039,8 +1039,18 @@ if (sponsors.length > 1) {
 // CAMADA PWA: registra o service worker, responsável pelo cache e pelo acesso offline.
 if ("serviceWorker" in navigator && window.isSecureContext) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((error) => {
-      console.error("Não foi possível registrar o service worker:", error);
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let isReloadingForUpdate = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !isReloadingForUpdate) {
+        isReloadingForUpdate = true;
+        window.location.reload();
+      }
     });
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .then((registration) => registration.update().catch(() => {}))
+      .catch((error) => {
+        console.error("Não foi possível registrar o service worker:", error);
+      });
   });
 }
