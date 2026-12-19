@@ -1013,8 +1013,7 @@ if (ads.length > 0) {
   document.querySelector("#sponsor-banner").hidden = false;
   renderAd(ads[currentAd]);
 }
-const initialView = window.location.hash.slice(1);
-const startView = viewNames.includes(initialView) && !["time", "jogo"].includes(initialView) ? initialView : "tabela";
+const startView = "times";
 history.replaceState({ soloSagrado: true, view: startView, routeDepth: 0 }, "", `#${startView}`);
 setView(startView);
 
