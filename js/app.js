@@ -993,15 +993,8 @@ setView(startView);
 
 // Conta ate quatro em 0,8 segundo e libera o app assim que a transicao termina.
 const splash = document.querySelector("#app-splash");
-const splashCount = document.querySelector("#app-splash-count");
 const splashDuration = 800;
 const splashRemaining = Math.max(0, splashDuration - (performance.now() - appBootStartedAt));
-const splashCountdown = window.setInterval(() => {
-  const elapsed = performance.now() - appBootStartedAt;
-  const count = Math.min(4, Math.floor(elapsed / (splashDuration / 4)) + 1);
-  splashCount.textContent = String(count);
-  if (elapsed >= splashDuration) window.clearInterval(splashCountdown);
-}, 100);
 window.setTimeout(() => {
   splash.classList.add("is-exiting");
   document.body.classList.remove("is-starting");

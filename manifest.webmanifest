@@ -11,10 +11,10 @@
   "theme_color": "#111713",
   "icons": [
     {
-      "src": "assets/ball.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "assets/futbrasil-varzea-pro.jpg?v=2",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
