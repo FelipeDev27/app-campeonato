@@ -20,7 +20,7 @@ export const groupStandings = {
 const teamProfiles = [
   { name: "América Campinense", short: "AC", color: "#e7f2dc", crest: "./assets/teams/america-campinense.png" },
   { name: "Araçatuba F.C", short: "AF", color: "#e4ebff", crest: "./assets/teams/aracatuba-fc.png" },
-  { name: "Braguense Master", short: "BM", color: "#fff1d8", crest: "./assets/teams/braguense-master.png" },
+  { name: "Braguense Master", short: "BM", color: "#fff1d8", crest: "./assets/teams/braguense-master.png", crestShape: "silhouette" },
   { name: "Campinense F.C", short: "CF", color: "#f6e2e8", crest: "./assets/teams/campinense-fc.png" },
   { name: "Engenho Velho F.C", short: "EV", color: "#e2f4f1", crest: "./assets/teams/engenho-velho-fc.png" },
   { name: "Esperafico UTB Campinense", short: "EU", color: "#f5eadc", crest: "./assets/teams/esperafico-utb-campinense.png" },

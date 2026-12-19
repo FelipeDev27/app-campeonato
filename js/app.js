@@ -1,5 +1,5 @@
 // CAMADA DE DADOS: estes valores vêm de data.js e alimentam as telas.
-import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=54";
+import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./data.js?v=55";
 
 const appBootStartedAt = performance.now();
 
@@ -25,8 +25,23 @@ function makeElement(tag, className, text) {
   return element;
 }
 
-function hasCutoutCrest(team) {
-  return team.crest?.endsWith("/braguense-master.png") ?? false;
+function createTeamCrest(team, variant, { decorative = false } = {}) {
+  const crest = makeElement("span", `team-crest team-crest--${variant}`);
+  crest.style.setProperty("--team-color", team.color);
+  if (team.crestShape === "silhouette") crest.classList.add("is-cutout");
+
+  if (team.crest) {
+    const image = document.createElement("img");
+    image.src = team.crest;
+    image.alt = decorative ? "" : team.name;
+    if (!decorative) image.title = team.name;
+    image.loading = "lazy";
+    crest.append(image);
+  } else {
+    crest.textContent = team.short;
+  }
+
+  return crest;
 }
 
 function renderTeamDetail(teamName) {
@@ -37,18 +52,7 @@ function renderTeamDetail(teamName) {
   document.querySelector("#team-detail-series").textContent = "TIME DO CAMPEONATO";
 
   const crest = document.querySelector("#team-detail-crest");
-  crest.classList.toggle("is-cutout", hasCutoutCrest(team));
-  crest.style.setProperty("--team-color", team.color);
-  crest.replaceChildren();
-  if (team.crest) {
-    const image = document.createElement("img");
-    image.src = team.crest;
-    image.alt = team.name;
-    image.title = team.name;
-    crest.append(image);
-  } else {
-    crest.textContent = team.short;
-  }
+  crest.replaceChildren(createTeamCrest(team, "detail"));
 
   renderTeamRoster();
   renderTeamMatches(teamName);
@@ -77,13 +81,8 @@ function formatMatchDate(match) {
 function createMatchTeam(teamName) {
   const team = teams.find((item) => item.name === teamName);
   const element = makeElement("div", "match-card-team");
-  if (team && team.crest) {
-    const crest = document.createElement("img");
-    crest.src = team.crest;
-    crest.alt = "";
-    crest.title = team.name;
-    crest.loading = "lazy";
-    element.append(crest);
+  if (team) {
+    element.append(createTeamCrest(team, "match", { decorative: true }));
   }
   element.append(makeElement("span", "", teamName));
   return element;
@@ -418,16 +417,7 @@ function renderParticipatingTeams() {
     button.type = "button";
     button.setAttribute("aria-label", `Ver jogos de ${team.name}`);
 
-    const crest = makeElement("span", "participant-team-crest", team.crest ? "" : team.short);
-    crest.classList.toggle("is-cutout", hasCutoutCrest(team));
-    crest.style.setProperty("--team-color", team.color);
-    if (team.crest) {
-      const image = document.createElement("img");
-      image.src = team.crest;
-      image.alt = "";
-      image.loading = "lazy";
-      crest.append(image);
-    }
+    const crest = createTeamCrest(team, "participant", { decorative: true });
 
     const copy = makeElement("span", "participant-team-copy");
     copy.append(makeElement("strong", "", team.name), makeElement("small", "", "Abrir elenco →"));
@@ -453,19 +443,7 @@ function renderStandings() {
     const position = makeElement("td", "position-cell");
     position.append(makeElement("span", "rank-badge", String(index + 1).padStart(2, "0")));
     const teamCell = makeElement("td", "team-cell");
-    const crest = makeElement("span", "team-crest");
-    crest.classList.toggle("is-cutout", hasCutoutCrest(team));
-    crest.style.setProperty("--team-color", team.color);
-    if (team.crest) {
-      const image = document.createElement("img");
-      image.src = team.crest;
-      image.alt = team.name;
-      image.title = team.name;
-      image.loading = "lazy";
-      crest.append(image);
-    } else {
-      crest.textContent = team.short;
-    }
+    const crest = createTeamCrest(team, "table");
     const name = makeElement("span", "team-name", team.name);
     teamCell.append(crest, name);
     row.append(position, teamCell);
@@ -518,19 +496,7 @@ function renderGroupStandings() {
       row.style.animationDelay = `${index * 60}ms`;
 
       const teamCell = makeElement("td", "team-cell");
-      const crest = makeElement("span", "team-crest");
-      crest.classList.toggle("is-cutout", hasCutoutCrest(team));
-      crest.style.setProperty("--team-color", team.color);
-      if (team.crest) {
-        const image = document.createElement("img");
-        image.src = team.crest;
-        image.alt = team.name;
-        image.title = team.name;
-        image.loading = "lazy";
-        crest.append(image);
-      } else {
-        crest.textContent = team.short;
-      }
+      const crest = createTeamCrest(team, "table");
       teamCell.append(
         crest,
         makeElement("span", "team-name", team.name)
