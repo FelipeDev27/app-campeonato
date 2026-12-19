@@ -4,7 +4,7 @@ import { ads, matches, metrics, players, sponsors, teams, weeklyViews } from "./
 const appBootStartedAt = performance.now();
 
 // CAMADA DE INTERFACE: estes seletores conectam o JavaScript aos elementos do HTML.
-const viewNames = ["times", "tabela", "grupos", "resultados", "craques", "patrocinadores", "visao-geral", "time", "jogo"];
+const viewNames = ["times", "tabela", "resultados", "craques", "patrocinadores", "visao-geral", "time", "jogo"];
 const standingsBody = document.querySelector("#standings-body");
 const navButtons = document.querySelectorAll("[data-view]");
 const homeButtons = document.querySelectorAll("[data-home]");
@@ -169,7 +169,23 @@ function restoreAppRoute(state) {
     return;
   }
 
-  setView(viewNames.includes(state?.view) && !["time", "jogo"].includes(state.view) ? state.view : "tabela");
+  const nextView = viewNames.includes(state?.view) && !["time", "jogo"].includes(state.view) ? state.view : "tabela";
+  setView(nextView);
+  if (nextView === "craques" && state.playerId) {
+    window.requestAnimationFrame(() => openPlayerHighlightCollection(state.playerId));
+  }
+}
+
+function openPlayerHighlightCollection(playerId) {
+  const card = [...document.querySelectorAll(".player-card")].find((item) => item.dataset.playerId === String(playerId));
+  if (!card) return;
+  document.querySelectorAll(".player-card.is-player-highlight-focused").forEach((item) => item.classList.remove("is-player-highlight-focused"));
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  card.classList.add("is-player-highlight-focused");
+  card.querySelectorAll(".player-highlight-button").forEach((button) => {
+    button.dataset.openOnly = "true";
+    button.click();
+  });
 }
 
 function renderResults() {
@@ -205,8 +221,69 @@ function createRosterPlayer(player, variant) {
     makeElement("strong", "roster-player-name", player.name),
     makeElement("small", "roster-player-role", player.role)
   );
+
+  if (Array.isArray(player.awards) && player.awards.length > 0) {
+    const trigger = makeElement("button", "roster-award-trigger", "★");
+    trigger.type = "button";
+    trigger.setAttribute("aria-label", `Ver destaques e prêmios de ${player.name}`);
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const existing = document.querySelector(".roster-award-popup");
+      if (existing?.dataset.player === player.name) {
+        existing.remove();
+        trigger.setAttribute("aria-expanded", "false");
+        return;
+      }
+      closeRosterAwardPopup();
+
+      const popup = makeElement("section", "roster-award-popup");
+      popup.dataset.player = player.name;
+      popup.setAttribute("aria-label", `Destaques de ${player.name}`);
+      popup.append(makeElement("strong", "roster-award-popup-title", player.name));
+      const list = makeElement("ul", "roster-award-list");
+      player.awards.forEach((award) => list.append(makeElement("li", "", award)));
+      popup.append(list);
+      const highlightsLink = makeElement("button", "roster-award-highlights-link", "Ver jogadas e destaques →");
+      highlightsLink.type = "button";
+      highlightsLink.addEventListener("click", () => {
+        closeRosterAwardPopup();
+        setAppRoute("craques", { playerId: player.id || player.name });
+      });
+      popup.append(highlightsLink);
+      document.body.append(popup);
+
+      const bounds = trigger.getBoundingClientRect();
+      const popupBounds = popup.getBoundingClientRect();
+      const left = Math.min(Math.max(12, bounds.left + bounds.width / 2 - popupBounds.width / 2), window.innerWidth - popupBounds.width - 12);
+      const top = bounds.bottom + popupBounds.height + 12 <= window.innerHeight
+        ? bounds.bottom + 8
+        : Math.max(12, bounds.top - popupBounds.height - 8);
+      popup.style.left = `${left}px`;
+      popup.style.top = `${top}px`;
+      trigger.setAttribute("aria-expanded", "true");
+      popup.addEventListener("click", (popupEvent) => popupEvent.stopPropagation());
+      popup.dataset.triggerId = trigger.id || (trigger.id = `roster-award-trigger-${Math.random().toString(36).slice(2)}`);
+    });
+    card.append(trigger);
+  }
   return card;
 }
+
+function closeRosterAwardPopup() {
+  const popup = document.querySelector(".roster-award-popup");
+  if (!popup) return;
+  const trigger = popup.dataset.triggerId && document.getElementById(popup.dataset.triggerId);
+  trigger?.setAttribute("aria-expanded", "false");
+  popup.remove();
+}
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".roster-award-trigger, .roster-award-popup")) closeRosterAwardPopup();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeRosterAwardPopup();
+});
 
 function renderTeamRoster() {
   const lines = [
@@ -493,7 +570,9 @@ function renderPlayers() {
   const fragment = document.createDocumentFragment();
   players.forEach((player) => {
     const card = makeElement("article", "player-card");
+    card.dataset.playerId = String(player.id || player.name);
     const media = makeElement("div", "player-media");
+    const highlights = Array.isArray(player.highlights) ? player.highlights : player.highlight ? [player.highlight] : [];
     if (player.photo) {
       const portrait = document.createElement("img");
       portrait.className = "player-photo";
@@ -511,7 +590,7 @@ function renderPlayers() {
     if (Number.isInteger(player.number)) {
       media.append(makeElement("span", "player-rank", `#${String(player.number).padStart(2, "0")}`));
     }
-    if (player.highlight) addPlayerHighlight(media, player, card);
+    if (highlights.length > 0) addPlayerHighlight(media, player, card, highlights[0], 0);
     const position = player.position ? makeElement("p", "eyebrow player-position", player.position) : null;
     const name = makeElement("h3", "", player.name);
     const team = makeElement("p", "player-team", player.team);
@@ -532,6 +611,20 @@ function renderPlayers() {
     } else {
       card.append(makeElement("p", "player-stats-pending", "Estatísticas ainda não informadas."));
     }
+    if (highlights.length > 1) {
+      const highlightStack = makeElement("section", "player-highlight-stack");
+      highlightStack.append(makeElement("h4", "player-highlight-stack-title", "Mais jogadas e destaques"));
+      highlights.slice(1).forEach((highlight, offset) => {
+        const index = offset + 1;
+        const entry = makeElement("div", "player-highlight-entry");
+        entry.append(makeElement("h5", "player-highlight-entry-title", highlight.title || `Destaque ${index + 1}`));
+        const highlightMedia = makeElement("div", "player-media player-highlight-entry-media");
+        addPlayerHighlight(highlightMedia, player, card, highlight, index);
+        entry.append(highlightMedia);
+        highlightStack.append(entry);
+      });
+      card.append(highlightStack);
+    }
     fragment.append(card);
   });
   grid.replaceChildren(fragment);
@@ -545,8 +638,8 @@ function makeStat(label, value) {
 }
 
 // Mostra animações ilustrativas ou reproduz lances reais no hover e no toque.
-function addPlayerHighlight(media, player, playerCard) {
-  const isVideoHighlight = Boolean(player.highlight.video);
+function addPlayerHighlight(media, player, playerCard, highlight, highlightIndex) {
+  const isVideoHighlight = Boolean(highlight.video);
   const button = makeElement("button", "player-highlight-button", "▶ LANCE");
   button.type = "button";
   button.setAttribute("aria-label", `${isVideoHighlight ? "Assistir lance" : "Exibir lance fictício"} de ${player.name}`);
@@ -556,7 +649,7 @@ function addPlayerHighlight(media, player, playerCard) {
   const playerIdentifier = Number.isInteger(player.number)
     ? player.number
     : player.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  preview.id = `player-highlight-${playerIdentifier}`;
+  preview.id = `player-highlight-${playerIdentifier}-${highlightIndex + 1}`;
   preview.hidden = true;
   let video = null;
   let playbackStatus = null;
@@ -571,14 +664,25 @@ function addPlayerHighlight(media, player, playerCard) {
     video.preload = "none";
     video.setAttribute("aria-label", `Lance em vídeo de ${player.name}`);
     const source = document.createElement("source");
-    source.src = player.highlight.video;
+    source.src = highlight.video;
     source.type = "video/mp4";
     video.append(source);
     const caption = makeElement("div", "player-highlight-video-caption");
-    caption.append(makeElement("strong", "highlight-title", player.highlight.title));
+    caption.append(makeElement("strong", "highlight-title", highlight.title));
     playbackStatus = makeElement("p", "highlight-video-status", "Não foi possível iniciar automaticamente. Use os controles do vídeo.");
     playbackStatus.hidden = true;
     caption.append(playbackStatus);
+    video.addEventListener("waiting", () => {
+      playbackStatus.textContent = "Carregando vídeo…";
+      playbackStatus.hidden = false;
+    });
+    video.addEventListener("canplay", () => {
+      playbackStatus.hidden = true;
+    });
+    video.addEventListener("error", () => {
+      playbackStatus.textContent = "Não foi possível carregar o vídeo. Confira a conexão e tente novamente.";
+      playbackStatus.hidden = false;
+    });
     const fullscreenButton = makeElement("button", "player-highlight-fullscreen-button", "⛶");
     fullscreenButton.type = "button";
     fullscreenButton.setAttribute("aria-label", `Assistir lance de ${player.name} em tela cheia`);
@@ -595,7 +699,7 @@ function addPlayerHighlight(media, player, playerCard) {
     preview.append(video, caption, fullscreenButton);
   } else {
     const scene = makeElement("div", "highlight-scene");
-    scene.dataset.play = player.highlight.animation;
+    scene.dataset.play = highlight.animation;
     scene.setAttribute("aria-hidden", "true");
     scene.append(
       makeElement("span", "highlight-goal"),
@@ -605,8 +709,8 @@ function addPlayerHighlight(media, player, playerCard) {
     preview.append(
       scene,
       makeElement("span", "highlight-demo-label", "LANCE FICTÍCIO · ANIMAÇÃO"),
-      makeElement("strong", "highlight-title", player.highlight.title),
-      makeElement("p", "highlight-description", player.highlight.description)
+      makeElement("strong", "highlight-title", highlight.title),
+      makeElement("p", "highlight-description", highlight.description)
     );
   }
   media.append(button, preview);
@@ -625,9 +729,11 @@ function addPlayerHighlight(media, player, playerCard) {
         if (video.readyState > 0) video.currentTime = 0;
         playbackStatus.hidden = true;
       } else if (startVideo) {
-        playbackStatus.hidden = true;
+        playbackStatus.textContent = "Carregando vídeo…";
+        playbackStatus.hidden = false;
         video.muted = mutedPlayback;
         video.play().catch(() => {
+          playbackStatus.textContent = "Toque no botão de reprodução para iniciar o vídeo.";
           playbackStatus.hidden = false;
         });
       }
@@ -655,6 +761,11 @@ function addPlayerHighlight(media, player, playerCard) {
     if (lastPointerType !== "touch" && (!video || !preview.contains(document.activeElement))) setPlaying(false);
   });
   button.addEventListener("click", () => {
+    if (button.dataset.openOnly === "true") {
+      button.dataset.openOnly = "false";
+      setPlaying(true);
+      return;
+    }
     if (video) {
       if (!video.paused) setPlaying(false);
       else setPlaying(true, true);

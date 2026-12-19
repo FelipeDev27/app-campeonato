@@ -113,6 +113,7 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .section-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .section-toolbar h2 { margin-bottom: 5px; font-size: 17px; letter-spacing: -.4px; }
 .section-toolbar p { margin-bottom: 0; color: var(--muted); font-size: 11px; }
+.group-section-toolbar { margin-top: 30px; }
 .updated-label { color: #8c958d; font-size: 8px; font-weight: 700; letter-spacing: .9px; text-align: right; }
 .updated-label span { margin-right: 5px; color: #7bac3b; font-size: 7px; }
 .table-wrap { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 10px 30px #15201912; }
@@ -181,6 +182,14 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .roster-goal-area--bottom { bottom: 15px; transform: translateX(-50%) rotate(180deg); }
 .roster-line { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-around; gap: 2px; }
 .roster-player { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; color: #fff; text-align: center; }
+.roster-award-trigger { position: absolute; top: 4px; left: 4px; z-index: 3; display: grid; width: 17px; height: 17px; place-items: center; border: 1px solid #ffe89a; border-radius: 50%; padding: 0; color: #392c00; background: #ffd85a; font-size: 11px; line-height: 1; cursor: pointer; }
+.roster-player--reserve .roster-award-trigger, .roster-player--staff .roster-award-trigger { top: 3px; right: 3px; left: auto; }
+.roster-award-trigger:hover, .roster-award-trigger:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.roster-award-popup { position: fixed; z-index: 100; width: min(220px, calc(100vw - 24px)); border: 1px solid #d9e8ce; border-radius: 10px; padding: 12px 14px; color: #f4f7f1; background: #17241b; box-shadow: 0 12px 35px #0008; font-size: 12px; }
+.roster-award-popup-title { display: block; margin-bottom: 7px; color: #d7f59c; font-size: 13px; }
+.roster-award-list { display: grid; gap: 5px; margin: 0; padding-left: 17px; line-height: 1.4; }
+.roster-award-highlights-link { margin-top: 10px; border: 0; padding: 0; color: #d7f59c; background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
+.roster-award-highlights-link:hover, .roster-award-highlights-link:focus-visible { color: #fff; text-decoration: underline; }
 .roster-player--field { width: 78px; border: 1px solid #ffffff28; border-radius: 9px; padding: 5px 4px 6px; background: #12221de8; box-shadow: 0 5px 12px #07170d55; backdrop-filter: blur(5px); }
 .roster-photo { position: relative; display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid #ffffffb8; border-radius: 50%; background: #e7ece5; box-shadow: 0 2px 7px #07170d70; }
 .roster-photo-empty { position: relative; display: block; width: 100%; height: 100%; }
@@ -263,7 +272,13 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .player-highlight-button:hover, .player-highlight-button:focus-visible { color: #152019; background: var(--green); }
 .player-media.is-highlight-playing .player-highlight-button { color: #152019; background: var(--green); }
 .player-card.is-video-highlight-active { grid-column: 1 / -1; }
-.player-card.is-video-highlight-active .player-media { aspect-ratio: 16 / 9; }
+.player-card.is-video-highlight-active > .player-media, .player-card.is-video-highlight-active .player-highlight-entry-media { aspect-ratio: 16 / 9; }
+.player-card.is-player-highlight-focused { outline: 2px solid #b9ed72; outline-offset: 3px; }
+.player-highlight-stack { display: grid; gap: 12px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.player-highlight-stack-title { margin: 0; font-size: 13px; }
+.player-highlight-entry { display: grid; gap: 7px; }
+.player-highlight-entry-title { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
+.player-highlight-entry-media { aspect-ratio: 16 / 9; margin: 0; }
 .player-highlight-preview { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; overflow: hidden; padding: 13px; color: white; background: linear-gradient(0deg, #101b15f2 0%, #101b1575 58%, #101b1514 100%); }
 .player-highlight-video-preview { display: block; padding: 0; background: #101b15; }
 .player-highlight-video { position: absolute; inset: 0; width: 100%; height: 100%; background: #101b15; object-fit: contain; }

@@ -10,9 +10,9 @@
     <link rel="icon" href="assets/ball.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" as="image" href="assets/futbrasil-varzea-pro.jpg">
-    <link rel="stylesheet" href="css/styles.css?v=81">
+    <link rel="stylesheet" href="css/styles.css?v=83">
     <!-- O módulo principal liga os dados (data.js) às áreas da página. -->
-    <script type="module" src="js/app.js?v=83"></script>
+    <script type="module" src="js/app.js?v=88"></script>
   </head>
   <body class="is-starting">
     <section class="app-splash" id="app-splash" role="status" aria-live="polite" aria-label="Abrindo o aplicativo">
@@ -32,7 +32,6 @@
         <nav class="main-nav" aria-label="Seções do aplicativo">
           <button class="nav-link" type="button" data-view="times"><span class="nav-icon" aria-hidden="true">◉</span>Times</button>
           <button class="nav-link is-active" type="button" data-view="tabela" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Tabela</button>
-          <button class="nav-link" type="button" data-view="grupos"><span class="nav-icon" aria-hidden="true">▤</span>Grupos</button>
           <button class="nav-link" type="button" data-view="resultados"><span class="nav-icon" aria-hidden="true">◷</span>Resultados</button>
           <button class="nav-link" type="button" data-view="craques"><span class="nav-icon" aria-hidden="true">✦</span>Craques</button>
           <button class="nav-link" type="button" data-view="patrocinadores"><span class="nav-icon" aria-hidden="true">◉</span>Patrocinadores</button>
@@ -82,11 +81,8 @@
               </table>
               <div class="table-legend"><span><i class="legend-dot legend-qualified"></i>Zona de classificação</span><span><i class="legend-dot legend-relegation"></i>Zona de atenção</span></div>
             </div>
-          </section>
-
-          <section class="view-section" id="view-grupos" aria-labelledby="groups-title" hidden>
-            <div class="page-heading">
-              <div><p class="eyebrow">CAMPEONATO MUNICIPAL</p><h1 id="groups-title">Grupos</h1><p class="page-description">Classificação dos times nos grupos A e B.</p></div>
+            <div class="section-toolbar group-section-toolbar">
+              <div><h2>Classificação por grupos</h2><p class="page-description">Acompanhe o desempenho das equipes nos grupos A e B.</p></div>
             </div>
             <div class="group-standings-list" id="group-standings"></div>
           </section>
@@ -218,7 +214,6 @@
       <nav class="mobile-nav" aria-label="Navegação principal">
         <button class="nav-link" type="button" data-view="times"><span class="nav-icon" aria-hidden="true">◉</span><span>Times</span></button>
         <button class="nav-link is-active" type="button" data-view="tabela" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span><span>Tabela</span></button>
-        <button class="nav-link" type="button" data-view="grupos"><span class="nav-icon" aria-hidden="true">▤</span><span>Grupos</span></button>
         <button class="nav-link" type="button" data-view="resultados"><span class="nav-icon" aria-hidden="true">◷</span><span>Jogos</span></button>
         <button class="nav-link" type="button" data-view="craques"><span class="nav-icon" aria-hidden="true">✦</span><span>Craques</span></button>
         <button class="nav-link" type="button" data-view="patrocinadores"><span class="nav-icon" aria-hidden="true">◉</span><span>Parceiros</span></button>
