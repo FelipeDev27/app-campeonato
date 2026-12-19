@@ -114,7 +114,7 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
 .group-section-toolbar { margin-top: 30px; }
 .updated-label { color: #8c958d; font-size: 8px; font-weight: 700; letter-spacing: .9px; text-align: right; }
 .updated-label span { margin-right: 5px; color: #7bac3b; font-size: 7px; }
-.table-wrap { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 10px 30px #15201912; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 10px 30px #15201912; }
 .standings-table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: center; white-space: nowrap; }
 .standings-table th { height: 48px; border-bottom: 1px solid #405943; color: #dce8dd; background: linear-gradient(110deg, #263d2c, #1d3024); font-size: 8px; font-weight: 800; letter-spacing: 1px; }
 .standings-table td { height: 60px; border-bottom: 1px solid #edf0eb; color: #667067; font-size: 11px; }
@@ -506,24 +506,26 @@ h1 { margin-bottom: 9px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; 
   .section-toolbar p, .updated-label { font-size: 12px; }
   .group-standings-title { font-size: 16px; }
   .updated-label { max-width: 125px; line-height: 1.5; }
-  .table-wrap { overflow-x: hidden; }
+  .table-wrap { overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
   .group-table-scroll { overflow-x: hidden; }
   .standings-table,
   .standings-table.group-standings-table { width: 100%; min-width: 0; table-layout: fixed; }
-  .standings-table th { font-size: 9px; }
-  .standings-table td { height: 62px; }
+  .table-wrap > .standings-table { width: 533px; min-width: 533px; table-layout: fixed; }
+  .table-wrap > .standings-table th { height: 38px; font-size: 9px; }
+  .table-wrap > .standings-table td { height: 48px; font-size: 12px; }
   .standings-table th:first-child, .standings-table td:first-child { width: 39px; }
-  .standings-table th:nth-child(n+5),
-  .standings-table td:nth-child(n+5) { display: none; }
-  .standings-table th:nth-child(2),
-  .standings-table td:nth-child(2) { width: min(175px, calc(100vw - 145px)); }
-  .standings-table th:nth-child(3),
-  .standings-table td:nth-child(3) { display: table-cell; width: 32px; }
-  .standings-table th:nth-child(4),
-  .standings-table td:nth-child(4) { display: none; }
+  .table-wrap > .standings-table th:first-child { font-size: 0; }
+  .table-wrap > .standings-table th:nth-child(2) { position: relative; font-size: 0; }
+  .table-wrap > .standings-table th:nth-child(2)::before { position: absolute; top: 50%; left: -39px; color: #e0e9e1; content: "# TIME"; font-size: 9px; letter-spacing: 1px; text-align: left; transform: translateY(-50%); }
+  .table-wrap > .standings-table th:nth-child(2),
+  .table-wrap > .standings-table td:nth-child(2) { width: clamp(110px, calc(100vw - 251px), 142px); }
+  .table-wrap > .standings-table th:nth-child(n+3),
+  .table-wrap > .standings-table td:nth-child(n+3) { width: 44px; }
   .team-cell { gap: 8px; }
   .team-crest--table { width: 28px; height: 28px; }
-  .team-name { min-width: 0; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+  .table-wrap > .standings-table .team-cell { min-width: 0; gap: 6px; overflow: hidden; }
+  .table-wrap > .standings-table .team-crest--table { width: 26px; height: 26px; }
+  .table-wrap > .standings-table .team-name { min-width: 0; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
   .table-legend { gap: 12px; font-size: 10px; }
   .player-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .player-card { padding: 16px; }
