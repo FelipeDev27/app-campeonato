@@ -30,14 +30,31 @@ const onboardingCompetitions = [
   { id: "champions-league", name: "Liga dos Campeões", category: "UEFA", mark: "LC" },
   { id: "brasileirao-d", name: "Campeonato Brasileiro Série D", category: "SÉRIE D", mark: "D" }
 ];
+const brazilianTeamCbfIds = [
+  20052, 62194, 61377, 60175, 20086, 20001, 61590, 59849, 20016, 20014,
+  20013, 20011, 20385, 20002, 20007, 20022, 20008, 20005, 60646, 20018,
+  59897, 59896, 62261, 20058, 56654, 20031, 20032, 20019, 20800, 63238,
+  20028, 20027, 62726, 20023, 31514, 20106, 20037, 31790, 20010, 20079
+];
+const brazilianTeams = [
+  ["Série A", ["Athletico Paranaense", "Atlético Mineiro", "Bahia", "Botafogo", "Chapecoense", "Corinthians", "Coritiba", "Cruzeiro", "Flamengo", "Fluminense", "Grêmio", "Internacional", "Mirassol", "Palmeiras", "Red Bull Bragantino", "Remo", "Santos", "São Paulo", "Vasco da Gama", "Vitória"]],
+  ["Série B", ["América-MG", "Athletic-MG", "Atlético-GO", "Avaí", "Botafogo-SP", "Ceará", "CRB", "Criciúma", "Cuiabá", "Fortaleza", "Goiás", "Juventude", "Londrina", "Náutico", "Novorizontino", "Operário-PR", "Ponte Preta", "São Bernardo", "Sport", "Vila Nova"]]
+].flatMap(([series, names], seriesIndex) => names.map((name, teamIndex) => ({
+  name,
+  series,
+  short: name.split(/\s+/).map((part) => part[0]).join("").slice(0, 3).toUpperCase(),
+  color: series === "Série A" ? "#19375c" : "#583c25",
+  crest: `https://conteudo.cbf.com.br/clubes/${brazilianTeamCbfIds[seriesIndex * 20 + teamIndex]}/escudo.jpg`
+})));
 let currentAd = 0;
 let currentSponsor = 0;
 let sponsorRotationPaused = false;
 let previousTeamView = "tabela";
 let previousMatchView = "resultados";
 let pendingHomeReset = false;
-let onboardingState = { step: 1, favoriteTeam: "", competitionIds: [] };
+let onboardingState = { step: 1, favoriteBrazilTeam: "", favoriteLocalTeam: "", competitionIds: [] };
 let onboardingIsEditing = false;
+let onboardingEditingScope = "brazil";
 let activeUserSetup = null;
 
 // Cria elementos HTML de forma segura: o texto vai para textContent, não para HTML interpretado.
@@ -60,6 +77,9 @@ function createTeamCrest(team, variant, { decorative = false } = {}) {
     image.alt = decorative ? "" : team.name;
     if (!decorative) image.title = team.name;
     image.loading = "lazy";
+    image.addEventListener("error", () => {
+      crest.textContent = team.short || team.name.slice(0, 2).toUpperCase();
+    }, { once: true });
     crest.append(image);
   } else {
     crest.textContent = team.short;
@@ -701,40 +721,49 @@ function renderOnboardingStep() {
   const actions = document.querySelector("#onboarding-actions");
   const stepLabel = document.querySelector("#onboarding-step-label");
   const progressFill = document.querySelector("#onboarding-progress-fill");
-  const isTeamStep = onboardingState.step === 1;
-  stepLabel.textContent = onboardingIsEditing ? "TIME DO CORAÇÃO" : `ETAPA ${onboardingState.step} DE 2`;
-  progressFill.style.width = onboardingIsEditing || !isTeamStep ? "100%" : "50%";
+  const isBrazilTeamStep = onboardingState.step === 1;
+  const isLocalTeamStep = onboardingState.step === 3;
+  const isTeamStep = isBrazilTeamStep || isLocalTeamStep;
+  const teamScope = isLocalTeamStep || (onboardingIsEditing && onboardingEditingScope === "local") ? "local" : "brazil";
+  const teamList = teamScope === "local" ? teams : brazilianTeams;
+  const favoriteValue = teamScope === "local" ? onboardingState.favoriteLocalTeam : onboardingState.favoriteBrazilTeam;
+  stepLabel.textContent = onboardingIsEditing ? (teamScope === "local" ? "TIME DO CAMPEONATO LOCAL" : "TIME DO BRASILEIRÃO") : `ETAPA ${onboardingState.step} DE ${isLocalTeamStep ? 3 : 2}`;
+  progressFill.style.width = onboardingIsEditing || !isBrazilTeamStep ? "100%" : "50%";
   content.replaceChildren();
   actions.replaceChildren();
 
   if (isTeamStep) {
+    const isLocal = teamScope === "local";
+    const selectionTitle = isLocal ? "E no campeonato da sua cidade?" : "Qual time você torce no Brasileirão?";
+    const selectionDescription = isLocal
+      ? "Escolha seu time da várzea ou do bairro. Você também pode deixar para depois."
+      : "Escolha um clube da Série A ou B. Essa escolha é opcional e você pode alterá-la depois.";
     content.append(
-      makeElement("h1", "onboarding-title", onboardingIsEditing ? "Seu time do coração" : "Qual é o seu time do coração?"),
-      makeElement("p", "onboarding-description", onboardingIsEditing
-        ? "Escolha o time que aparece no cabeçalho do campeonato."
-        : "Escolha uma equipe para acompanhar de perto durante o campeonato. Você também pode pular esta etapa.")
+      makeElement("h1", "onboarding-title", onboardingIsEditing ? (isLocal ? "Seu time local do coração" : "Seu time do Brasileirão") : selectionTitle),
+      makeElement("p", "onboarding-description", onboardingIsEditing ? "Esta escolha fica identificada no cabeçalho do respectivo campeonato." : selectionDescription)
     );
     content.querySelector(".onboarding-title").id = "onboarding-title";
     content.querySelector(".onboarding-title").tabIndex = -1;
     const teamGrid = makeElement("div", "onboarding-team-grid");
-    const next = makeElement("button", "onboarding-button onboarding-button-primary", onboardingIsEditing ? "Salvar" : "Avançar");
+    const next = makeElement("button", "onboarding-button onboarding-button-primary", onboardingIsEditing ? "Salvar" : (isLocalTeamStep ? "Começar a acompanhar" : "Avançar"));
     next.type = "button";
     const cancel = onboardingIsEditing
       ? makeElement("button", "onboarding-button onboarding-button-secondary", "Cancelar")
       : makeElement("button", "onboarding-button onboarding-button-secondary", "Pular");
     cancel.type = "button";
-    teams.forEach((team) => {
-      const selected = onboardingState.favoriteTeam === team.name;
+    teamList.forEach((team) => {
+      const selected = favoriteValue === team.name;
       const button = makeElement("button", `onboarding-team-option${selected ? " is-selected" : ""}`);
       button.type = "button";
       button.dataset.teamName = team.name;
       button.setAttribute("aria-pressed", String(selected));
       button.append(createTeamCrest(team, "onboarding", { decorative: true }));
       const copy = makeElement("span", "onboarding-team-copy");
-      copy.append(makeElement("strong", "", team.name), makeElement("small", "", `Grupo ${team.group}`));
+      copy.append(makeElement("strong", "", team.name), makeElement("small", "", team.series || `Grupo ${team.group}`));
       button.append(copy, makeElement("span", "onboarding-option-indicator", selected ? "✓" : ""));
       button.addEventListener("click", () => {
-        onboardingState.favoriteTeam = team.name;
+        if (teamScope === "local") onboardingState.favoriteLocalTeam = team.name;
+        else onboardingState.favoriteBrazilTeam = team.name;
         teamGrid.querySelectorAll(".onboarding-team-option").forEach((option) => {
           const isSelected = option.dataset.teamName === team.name;
           option.classList.toggle("is-selected", isSelected);
@@ -747,23 +776,37 @@ function renderOnboardingStep() {
     });
     content.append(teamGrid);
 
-    if (onboardingIsEditing && onboardingState.favoriteTeam) {
+    const back = !onboardingIsEditing && isLocalTeamStep ? makeElement("button", "onboarding-button onboarding-button-secondary", "Voltar") : null;
+    if (back) {
+      back.type = "button";
+      back.addEventListener("click", () => {
+        onboardingState.step = 2;
+        renderOnboardingStep();
+        document.querySelector("#onboarding-title").focus({ preventScroll: true });
+      });
+    }
+    if (onboardingIsEditing && favoriteValue) {
       const remove = makeElement("button", "onboarding-button onboarding-button-secondary", "Remover time");
       remove.type = "button";
       remove.addEventListener("click", () => {
-        onboardingState.favoriteTeam = "";
+        if (teamScope === "local") onboardingState.favoriteLocalTeam = "";
+        else onboardingState.favoriteBrazilTeam = "";
         renderOnboardingStep();
       });
       actions.append(cancel, remove, next);
     } else {
+      if (back) actions.append(back);
       actions.append(cancel, next);
     }
     cancel.addEventListener("click", () => {
       if (onboardingIsEditing) {
         closeFavoriteTeamEditor();
       } else {
-        onboardingState.favoriteTeam = "";
-        onboardingState.step = 2;
+        if (teamScope === "local") onboardingState.favoriteLocalTeam = "";
+        else onboardingState.favoriteBrazilTeam = "";
+        if (isLocalTeamStep) completeOnboarding();
+        else onboardingState.step = 2;
+        if (onboardingIsEditing) return;
         renderOnboardingStep();
         document.querySelector("#onboarding-title").focus({ preventScroll: true });
       }
@@ -772,7 +815,9 @@ function renderOnboardingStep() {
       if (onboardingIsEditing) {
         completeOnboarding();
       } else {
-        onboardingState.step = 2;
+        if (isLocalTeamStep) completeOnboarding();
+        else onboardingState.step = 2;
+        if (onboardingIsEditing) return;
         renderOnboardingStep();
         document.querySelector("#onboarding-title").focus({ preventScroll: true });
       }
@@ -780,15 +825,6 @@ function renderOnboardingStep() {
     return;
   }
 
-  const favoriteTeam = teams.find((team) => team.name === onboardingState.favoriteTeam);
-  if (favoriteTeam) {
-    const favorite = makeElement("div", "onboarding-favorite-summary");
-    favorite.append(
-      createTeamCrest(favoriteTeam, "onboarding", { decorative: true }),
-      makeElement("span", "", `Time do coração: ${favoriteTeam.name}`)
-    );
-    content.append(favorite);
-  }
   content.append(
     makeElement("h1", "onboarding-title", "Quais campeonatos você deseja acompanhar?"),
     makeElement("p", "onboarding-description", "Você pode escolher mais de um e acompanhar cada competição pelo seu próprio espaço.")
@@ -851,16 +887,25 @@ function renderOnboardingStep() {
   const finish = makeElement("button", "onboarding-button onboarding-button-primary", "Começar a acompanhar");
   finish.type = "button";
   finish.disabled = onboardingState.competitionIds.length === 0;
-  finish.addEventListener("click", completeOnboarding);
+  finish.addEventListener("click", () => {
+    if (onboardingState.competitionIds.includes("municipal-2026")) {
+      onboardingState.step = 3;
+      onboardingIsEditing = false;
+      renderOnboardingStep();
+      document.querySelector("#onboarding-title").focus({ preventScroll: true });
+    } else completeOnboarding();
+  });
   actions.append(back, finish);
 }
 
-function beginOnboarding({ editing = false } = {}) {
+function beginOnboarding({ editing = false, scope = "brazil" } = {}) {
   const saved = activeUserSetup || readSavedOnboarding();
   onboardingIsEditing = editing;
+  onboardingEditingScope = scope;
   onboardingState = {
-    step: 1,
-    favoriteTeam: saved?.favoriteTeam || "",
+    step: editing && scope === "local" ? 3 : 1,
+    favoriteBrazilTeam: saved?.favoriteBrazilTeam || "",
+    favoriteLocalTeam: saved?.favoriteLocalTeam || saved?.favoriteTeam || "",
     competitionIds: Array.isArray(saved?.competitionIds) ? saved.competitionIds : []
   };
   document.body.classList.add("is-onboarding");
@@ -873,7 +918,9 @@ function beginOnboarding({ editing = false } = {}) {
 function completeOnboarding() {
   const setup = {
     completed: true,
-    favoriteTeam: onboardingState.favoriteTeam,
+    favoriteBrazilTeam: onboardingState.favoriteBrazilTeam,
+    favoriteLocalTeam: onboardingState.favoriteLocalTeam,
+    favoriteTeam: onboardingState.favoriteLocalTeam,
     competitionIds: [...onboardingState.competitionIds]
   };
   if (!onboardingPreviewMode) {
@@ -884,14 +931,14 @@ function completeOnboarding() {
     }
   }
   activeUserSetup = setup;
-  renderParticipatingTeams(setup.favoriteTeam);
-  renderFavoriteTeamControl(setup.favoriteTeam);
+  renderParticipatingTeams(setup.favoriteLocalTeam);
+  renderFavoriteTeamControl(setup);
   document.querySelector("#onboarding-layer").hidden = true;
   document.body.classList.remove("is-onboarding");
   document.querySelector(".app-shell").inert = false;
   if (onboardingIsEditing) {
     onboardingIsEditing = false;
-    document.querySelector("#favorite-team-button").focus({ preventScroll: true });
+    document.querySelector(onboardingEditingScope === "local" ? "#favorite-local-team-button" : "#favorite-brazil-team-button").focus({ preventScroll: true });
     return;
   }
   history.replaceState({ soloSagrado: true, view: "times", routeDepth: 0 }, "", "#times");
@@ -900,22 +947,22 @@ function completeOnboarding() {
   document.querySelector("#main-content").focus({ preventScroll: true });
 }
 
-function renderFavoriteTeamControl(teamName = "") {
-  const button = document.querySelector("#favorite-team-button");
-  const mark = document.querySelector("#favorite-team-mark");
-  const name = document.querySelector("#favorite-team-name");
-  const team = teams.find((item) => item.name === teamName);
-  mark.replaceChildren();
-  if (team) {
-    mark.append(createTeamCrest(team, "header", { decorative: true }));
-    name.textContent = team.name;
-    button.setAttribute("aria-label", `Alterar time do coração: ${team.name}`);
-  } else {
-    mark.textContent = "♡";
-    name.textContent = "Escolher time";
-    button.setAttribute("aria-label", "Escolher time do coração");
-  }
-  button.classList.toggle("has-favorite", Boolean(team));
+function renderFavoriteTeamControl(setup = {}) {
+  const state = typeof setup === "string" ? { favoriteLocalTeam: setup } : setup;
+  const controls = [
+    { scope: "brazil", button: "#favorite-brazil-team-button", mark: "#favorite-brazil-team-mark", name: "#favorite-brazil-team-name", team: brazilianTeams.find((item) => item.name === state.favoriteBrazilTeam), fallback: "BR" },
+    { scope: "local", button: "#favorite-local-team-button", mark: "#favorite-local-team-mark", name: "#favorite-local-team-name", team: teams.find((item) => item.name === (state.favoriteLocalTeam || state.favoriteTeam)), fallback: "VZ" }
+  ];
+  controls.forEach(({ button: buttonSelector, mark: markSelector, name: nameSelector, team, fallback, scope }) => {
+    const button = document.querySelector(buttonSelector);
+    const mark = document.querySelector(markSelector);
+    mark.replaceChildren();
+    if (team?.crest) mark.append(createTeamCrest(team, "header", { decorative: true }));
+    else mark.textContent = team?.short || fallback;
+    document.querySelector(nameSelector).textContent = team?.name || "Escolher time";
+    button.setAttribute("aria-label", team ? `Alterar time ${scope === "local" ? "local" : "do Brasileirão"}: ${team.name}` : `Escolher time ${scope === "local" ? "local" : "do Brasileirão"}`);
+    button.classList.toggle("has-favorite", Boolean(team));
+  });
 }
 
 function closeFavoriteTeamEditor() {
@@ -923,7 +970,7 @@ function closeFavoriteTeamEditor() {
   document.querySelector("#onboarding-layer").hidden = true;
   document.body.classList.remove("is-onboarding");
   document.querySelector(".app-shell").inert = false;
-  document.querySelector("#favorite-team-button").focus({ preventScroll: true });
+  document.querySelector(onboardingEditingScope === "local" ? "#favorite-local-team-button" : "#favorite-brazil-team-button").focus({ preventScroll: true });
 }
 
 // Lê a classificação ordenada e monta uma linha por time na tabela central.
@@ -1460,8 +1507,11 @@ homeButtons.forEach((button) => {
   button.addEventListener("click", () => tableButton.click());
 });
 
-document.querySelector("#favorite-team-button").addEventListener("click", () => {
-  beginOnboarding({ editing: true });
+document.querySelector("#favorite-brazil-team-button").addEventListener("click", () => {
+  beginOnboarding({ editing: true, scope: "brazil" });
+});
+document.querySelector("#favorite-local-team-button").addEventListener("click", () => {
+  beginOnboarding({ editing: true, scope: "local" });
 });
 
 document.querySelector("#team-detail-back").addEventListener("click", () => history.back());
@@ -1482,7 +1532,7 @@ renderStandings();
 renderGroupStandings();
 renderParticipatingTeams();
 activeUserSetup = readSavedOnboarding();
-renderFavoriteTeamControl(activeUserSetup?.favoriteTeam || "");
+renderFavoriteTeamControl(activeUserSetup || {});
 renderResults();
 renderPlayers();
 renderSponsors();
