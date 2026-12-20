@@ -37,6 +37,8 @@ let previousTeamView = "tabela";
 let previousMatchView = "resultados";
 let pendingHomeReset = false;
 let onboardingState = { step: 1, favoriteTeam: "", competitionIds: [] };
+let onboardingIsEditing = false;
+let activeUserSetup = null;
 
 // Cria elementos HTML de forma segura: o texto vai para textContent, não para HTML interpretado.
 // As funções de renderização usam este ajudante para montar a interface.
@@ -700,22 +702,27 @@ function renderOnboardingStep() {
   const stepLabel = document.querySelector("#onboarding-step-label");
   const progressFill = document.querySelector("#onboarding-progress-fill");
   const isTeamStep = onboardingState.step === 1;
-  stepLabel.textContent = `ETAPA ${onboardingState.step} DE 2`;
-  progressFill.style.width = isTeamStep ? "50%" : "100%";
+  stepLabel.textContent = onboardingIsEditing ? "TIME DO CORAÇÃO" : `ETAPA ${onboardingState.step} DE 2`;
+  progressFill.style.width = onboardingIsEditing || !isTeamStep ? "100%" : "50%";
   content.replaceChildren();
   actions.replaceChildren();
 
   if (isTeamStep) {
     content.append(
-      makeElement("h1", "onboarding-title", "Qual é o seu time do coração?"),
-      makeElement("p", "onboarding-description", "Escolha uma equipe para acompanhar de perto durante o campeonato.")
+      makeElement("h1", "onboarding-title", onboardingIsEditing ? "Seu time do coração" : "Qual é o seu time do coração?"),
+      makeElement("p", "onboarding-description", onboardingIsEditing
+        ? "Escolha o time que aparece no cabeçalho do campeonato."
+        : "Escolha uma equipe para acompanhar de perto durante o campeonato. Você também pode pular esta etapa.")
     );
     content.querySelector(".onboarding-title").id = "onboarding-title";
     content.querySelector(".onboarding-title").tabIndex = -1;
     const teamGrid = makeElement("div", "onboarding-team-grid");
-    const next = makeElement("button", "onboarding-button onboarding-button-primary", "Avançar");
+    const next = makeElement("button", "onboarding-button onboarding-button-primary", onboardingIsEditing ? "Salvar" : "Avançar");
     next.type = "button";
-    next.disabled = !onboardingState.favoriteTeam;
+    const cancel = onboardingIsEditing
+      ? makeElement("button", "onboarding-button onboarding-button-secondary", "Cancelar")
+      : makeElement("button", "onboarding-button onboarding-button-secondary", "Pular");
+    cancel.type = "button";
     teams.forEach((team) => {
       const selected = onboardingState.favoriteTeam === team.name;
       const button = makeElement("button", `onboarding-team-option${selected ? " is-selected" : ""}`);
@@ -740,12 +747,36 @@ function renderOnboardingStep() {
     });
     content.append(teamGrid);
 
-    next.addEventListener("click", () => {
-      onboardingState.step = 2;
-      renderOnboardingStep();
-      document.querySelector("#onboarding-title").focus({ preventScroll: true });
+    if (onboardingIsEditing && onboardingState.favoriteTeam) {
+      const remove = makeElement("button", "onboarding-button onboarding-button-secondary", "Remover time");
+      remove.type = "button";
+      remove.addEventListener("click", () => {
+        onboardingState.favoriteTeam = "";
+        renderOnboardingStep();
+      });
+      actions.append(cancel, remove, next);
+    } else {
+      actions.append(cancel, next);
+    }
+    cancel.addEventListener("click", () => {
+      if (onboardingIsEditing) {
+        closeFavoriteTeamEditor();
+      } else {
+        onboardingState.favoriteTeam = "";
+        onboardingState.step = 2;
+        renderOnboardingStep();
+        document.querySelector("#onboarding-title").focus({ preventScroll: true });
+      }
     });
-    actions.append(next);
+    next.addEventListener("click", () => {
+      if (onboardingIsEditing) {
+        completeOnboarding();
+      } else {
+        onboardingState.step = 2;
+        renderOnboardingStep();
+        document.querySelector("#onboarding-title").focus({ preventScroll: true });
+      }
+    });
     return;
   }
 
@@ -824,8 +855,9 @@ function renderOnboardingStep() {
   actions.append(back, finish);
 }
 
-function beginOnboarding() {
-  const saved = readSavedOnboarding();
+function beginOnboarding({ editing = false } = {}) {
+  const saved = activeUserSetup || readSavedOnboarding();
+  onboardingIsEditing = editing;
   onboardingState = {
     step: 1,
     favoriteTeam: saved?.favoriteTeam || "",
@@ -851,14 +883,47 @@ function completeOnboarding() {
       // A falha de armazenamento não impede o usuário de abrir o aplicativo.
     }
   }
+  activeUserSetup = setup;
   renderParticipatingTeams(setup.favoriteTeam);
+  renderFavoriteTeamControl(setup.favoriteTeam);
   document.querySelector("#onboarding-layer").hidden = true;
   document.body.classList.remove("is-onboarding");
   document.querySelector(".app-shell").inert = false;
+  if (onboardingIsEditing) {
+    onboardingIsEditing = false;
+    document.querySelector("#favorite-team-button").focus({ preventScroll: true });
+    return;
+  }
   history.replaceState({ soloSagrado: true, view: "times", routeDepth: 0 }, "", "#times");
   setView("times");
   window.scrollTo({ top: 0, behavior: "auto" });
   document.querySelector("#main-content").focus({ preventScroll: true });
+}
+
+function renderFavoriteTeamControl(teamName = "") {
+  const button = document.querySelector("#favorite-team-button");
+  const mark = document.querySelector("#favorite-team-mark");
+  const name = document.querySelector("#favorite-team-name");
+  const team = teams.find((item) => item.name === teamName);
+  mark.replaceChildren();
+  if (team) {
+    mark.append(createTeamCrest(team, "header", { decorative: true }));
+    name.textContent = team.name;
+    button.setAttribute("aria-label", `Alterar time do coração: ${team.name}`);
+  } else {
+    mark.textContent = "♡";
+    name.textContent = "Escolher time";
+    button.setAttribute("aria-label", "Escolher time do coração");
+  }
+  button.classList.toggle("has-favorite", Boolean(team));
+}
+
+function closeFavoriteTeamEditor() {
+  onboardingIsEditing = false;
+  document.querySelector("#onboarding-layer").hidden = true;
+  document.body.classList.remove("is-onboarding");
+  document.querySelector(".app-shell").inert = false;
+  document.querySelector("#favorite-team-button").focus({ preventScroll: true });
 }
 
 // Lê a classificação ordenada e monta uma linha por time na tabela central.
@@ -1395,6 +1460,10 @@ homeButtons.forEach((button) => {
   button.addEventListener("click", () => tableButton.click());
 });
 
+document.querySelector("#favorite-team-button").addEventListener("click", () => {
+  beginOnboarding({ editing: true });
+});
+
 document.querySelector("#team-detail-back").addEventListener("click", () => history.back());
 document.querySelector("#match-detail-back").addEventListener("click", () => history.back());
 window.addEventListener("popstate", (event) => {
@@ -1412,6 +1481,8 @@ window.addEventListener("popstate", (event) => {
 renderStandings();
 renderGroupStandings();
 renderParticipatingTeams();
+activeUserSetup = readSavedOnboarding();
+renderFavoriteTeamControl(activeUserSetup?.favoriteTeam || "");
 renderResults();
 renderPlayers();
 renderSponsors();

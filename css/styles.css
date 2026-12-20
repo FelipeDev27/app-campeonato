@@ -128,6 +128,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid #78b727; outline-offs
 .mobile-brand { display: none; align-items: center; gap: 8px; border: 0; padding: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
 .mobile-brand .brand-mark { width: 32px; height: 32px; border-radius: 9px; font-size: 13px; }
 .mobile-brand strong { font-size: 15px; }
+.favorite-team-button { display: flex; min-width: 0; min-height: 42px; flex: 0 0 auto; align-items: center; gap: 8px; border: 1px solid #405344; border-radius: 22px; padding: 5px 11px 5px 6px; color: #f2f5f1; background: #1b241e; text-align: left; cursor: pointer; }
+.favorite-team-button:hover, .favorite-team-button:focus-visible { border-color: #9bc86b; }
+.favorite-team-mark { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #bafc54; background: #29382c; font-size: 18px; }
+.favorite-team-button-copy { display: grid; min-width: 0; gap: 2px; }
+.favorite-team-button-copy small { color: #bafc54; font-size: 7px; font-weight: 800; letter-spacing: .7px; }
+.favorite-team-button-copy strong { max-width: 145px; overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.team-crest--header { width: 30px; height: 30px; overflow: hidden; border-radius: 50%; font-size: 9px; }
 
 /* Conteúdo principal, cabeçalhos e banner de patrocinador. */
 main { width: min(1120px, 100%); min-height: calc(100vh - 128px); margin: 0 auto; padding: 47px 5.3% 60px; }
@@ -646,9 +653,13 @@ button.round-map-match:hover, button.round-map-match:focus-visible { border-colo
   .team-championship-card, .team-championship-empty { min-height: 140px; }
   .sidebar { display: none; }
   .main-column { margin-left: 0; }
-  .topbar { display: grid; height: auto; min-height: 94px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "season"; align-content: center; gap: 12px; padding: 12px 17px 14px; box-shadow: 0 4px 18px #00000018; }
+  .topbar { display: grid; height: auto; min-height: 94px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand favorite" "season season"; align-content: center; gap: 10px 8px; padding: 12px 17px 14px; box-shadow: 0 4px 18px #00000018; }
   .mobile-brand { display: flex; grid-area: brand; }
   .mobile-brand .brand-mark { box-shadow: 0 0 0 4px #bafc541c; }
+  .favorite-team-button { grid-area: favorite; min-height: 38px; gap: 6px; padding: 4px 8px 4px 5px; }
+  .favorite-team-mark, .team-crest--header { width: 28px; height: 28px; }
+  .favorite-team-button-copy small { font-size: 6px; }
+  .favorite-team-button-copy strong { max-width: 96px; font-size: 9px; }
   .season-label { display: block; grid-area: season; font-size: 10px; letter-spacing: .8px; line-height: 1.35; }
   .status-pill { display: none; }
   main { min-height: calc(100vh - 148px); padding: 30px 17px 120px; }
