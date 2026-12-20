@@ -9,12 +9,34 @@ const standingsBody = document.querySelector("#standings-body");
 const navButtons = document.querySelectorAll("[data-view]");
 const homeButtons = document.querySelectorAll("[data-home]");
 const tableButton = document.querySelector('.nav-link[data-view="tabela"]');
+const onboardingStorageKey = "futbrasil:setup:v1";
+const onboardingPreviewMode = new URLSearchParams(window.location.search).get("preview-onboarding") === "1";
+const onboardingCompetitions = [
+  {
+    id: "municipal-2026",
+    name: "Copa Campina - Série Legends 2026",
+    category: "CAMPEONATO MUNICIPAL",
+    mark: "CC"
+  },
+  { id: "libertadores", name: "Libertadores", category: "CONMEBOL", mark: "LIB" },
+  { id: "brasileirao-a", name: "Campeonato Brasileiro", category: "SÉRIE A", mark: "A" },
+  { id: "copa-do-brasil", name: "Copa do Brasil", category: "COPA NACIONAL", mark: "CB" },
+  { id: "sul-americana", name: "Copa Sul-Americana", category: "CONMEBOL", mark: "SA" },
+  { id: "brasileirao-b", name: "Campeonato Brasileiro Série B", category: "SÉRIE B", mark: "B" },
+  { id: "brasileirao-feminino", name: "Campeonato Brasileiro Feminino", category: "FUTEBOL FEMININO", mark: "F" },
+  { id: "brasileirao-c", name: "Campeonato Brasileiro Série C", category: "SÉRIE C", mark: "C" },
+  { id: "copa-america", name: "Copa América", category: "SELEÇÕES", mark: "CA" },
+  { id: "eurocopa", name: "Eurocopa", category: "SELEÇÕES", mark: "EU" },
+  { id: "champions-league", name: "Liga dos Campeões", category: "UEFA", mark: "LC" },
+  { id: "brasileirao-d", name: "Campeonato Brasileiro Série D", category: "SÉRIE D", mark: "D" }
+];
 let currentAd = 0;
 let currentSponsor = 0;
 let sponsorRotationPaused = false;
 let previousTeamView = "tabela";
 let previousMatchView = "resultados";
 let pendingHomeReset = false;
+let onboardingState = { step: 1, favoriteTeam: "", competitionIds: [] };
 
 // Cria elementos HTML de forma segura: o texto vai para textContent, não para HTML interpretado.
 // As funções de renderização usam este ajudante para montar a interface.
@@ -192,13 +214,247 @@ function openPlayerHighlightCollection(playerId) {
   });
 }
 
+const roundMapGroupPhases = Array.from({ length: 6 }, (_, index) => ({
+  name: `${index + 1}ª Rodada`,
+  expectedMatches: 5
+}));
+const roundMapKnockoutPhases = [
+  { name: "Quartas de final", expectedMatches: 4 },
+  { name: "Semifinal", expectedMatches: 2 },
+  { name: "Final", expectedMatches: 1 }
+];
+const roundMapQuarterSeedSlots = [
+  [{ group: "A", position: 2 }, { group: "A", position: 3 }],
+  [{ group: "A", position: 1 }, { group: "A", position: 4 }],
+  [{ group: "B", position: 1 }, { group: "B", position: 4 }],
+  [{ group: "B", position: 2 }, { group: "B", position: 3 }]
+];
+
+function getMapPhaseMatches(phaseName) {
+  return matches
+    .filter((match) => match.phase === phaseName)
+    .sort((a, b) => String(a.date || "").localeCompare(String(b.date || ""))
+      || String(a.time || "").localeCompare(String(b.time || "")));
+}
+
+function createMapFixtureCard(match, phaseName, slotNumber, seedSlots = []) {
+  const isCompleted = match?.status === "completed";
+  const card = makeElement(isCompleted ? "button" : "article", "round-map-match");
+  if (isCompleted) card.type = "button";
+  const status = isCompleted
+    ? "Concluída"
+    : match?.date && match?.time
+      ? "Agendada"
+      : match
+        ? "Em formação"
+        : "A definir";
+  const heading = makeElement("div", "round-map-match-heading");
+  heading.append(
+    makeElement("span", "round-map-match-phase", match?.label || `${phaseName} · Jogo ${slotNumber}`),
+    makeElement("span", "round-map-match-status", status)
+  );
+
+  const teamLine = makeElement("div", "round-map-match-teams");
+  const makeSide = (teamName, seedSlot) => {
+    const side = makeElement("div", "round-map-match-team");
+    const team = teams.find((item) => item.name === teamName);
+    const isQuarterfinal = phaseName === "Quartas de final";
+    const groupRanking = team && isQuarterfinal ? teams.filter((item) => item.group === team.group) : [];
+    const position = team && isQuarterfinal ? groupRanking.findIndex((item) => item.name === team.name) + 1 : seedSlot?.position;
+    const group = isQuarterfinal ? team?.group || seedSlot?.group : "";
+    const seedLabel = group && position ? `${position}º Grupo ${group}` : "";
+    if (team) side.append(createTeamCrest(team, "match", { decorative: true }));
+    const displayName = teamName || seedLabel || "A definir";
+    const name = makeElement("span", teamName ? "" : "round-map-seed-placeholder", displayName);
+    if (teamName && seedLabel) name.append(makeElement("small", "round-map-match-seed", seedLabel));
+    side.append(name);
+    return side;
+  };
+  teamLine.append(
+    makeSide(match?.homeTeam, seedSlots[0]),
+    makeElement("strong", "round-map-match-score", isCompleted
+      ? `${match.homeScore} × ${match.awayScore}`
+      : "×"),
+    makeSide(match?.awayTeam, seedSlots[1])
+  );
+
+  const date = match?.date ? formatMatchDate(match) : "Data a definir";
+  const metadata = [date, match?.venue].filter(Boolean).join(" · ");
+  card.append(heading, teamLine, makeElement("span", "round-map-match-meta", metadata));
+  if (isCompleted) {
+    card.setAttribute("aria-label", `Ver detalhes: ${match.homeTeam} ${match.homeScore} a ${match.awayScore} ${match.awayTeam}`);
+    card.addEventListener("click", () => openMatch(match, "resultados"));
+  }
+  return card;
+}
+
 function renderResults() {
+  const container = document.querySelector("#round-map");
+  const map = makeElement("div", "round-map-content");
   renderMatchList(
     document.querySelector("#results-list"),
     completedMatches(),
     "resultados",
     "Os resultados da 1ª rodada de 2026 em diante aparecerão aqui quando forem cadastrados."
   );
+
+  const groupSection = makeElement("section", "round-map-section");
+  const groupHeading = makeElement("div", "section-toolbar");
+  const groupCopy = makeElement("div", "");
+  groupCopy.append(
+    makeElement("h2", "", "Rodadas e resultados"),
+    makeElement("p", "", "Selecione uma rodada para ver os confrontos e placares.")
+  );
+  groupHeading.append(groupCopy);
+  groupSection.append(groupHeading);
+
+  const phaseNav = makeElement("div", "round-map-rounds");
+  phaseNav.setAttribute("role", "tablist");
+  phaseNav.setAttribute("aria-label", "Rodadas da fase de grupos");
+  const phaseDetails = makeElement("section", "round-map-round-details");
+  phaseDetails.setAttribute("aria-live", "polite");
+  const phaseTabs = [];
+
+  const renderGroupRound = (phase, selectedTab) => {
+    const phaseMatches = getMapPhaseMatches(phase.name);
+    const completedCount = phaseMatches.filter((match) => match.status === "completed").length;
+    const fixtures = makeElement("div", "round-map-fixtures");
+    const phaseTitle = makeElement("div", "round-map-detail-heading");
+    phaseTitle.append(
+      makeElement("h3", "", phase.name),
+      makeElement("span", "round-map-progress", `${completedCount}/${phase.expectedMatches} jogos concluídos`)
+    );
+    phaseMatches.forEach((match, index) => fixtures.append(createMapFixtureCard(match, phase.name, index + 1)));
+    for (let slot = phaseMatches.length; slot < phase.expectedMatches; slot += 1) {
+      fixtures.append(createMapFixtureCard(null, phase.name, slot + 1));
+    }
+    phaseDetails.replaceChildren(phaseTitle, fixtures);
+    phaseTabs.forEach((tab) => {
+      const isSelected = tab === selectedTab;
+      tab.setAttribute("aria-selected", String(isSelected));
+      tab.classList.toggle("is-selected", isSelected);
+    });
+  };
+
+  roundMapGroupPhases.forEach((phase) => {
+    const phaseMatches = getMapPhaseMatches(phase.name);
+    const completedCount = phaseMatches.filter((match) => match.status === "completed").length;
+    const tab = makeElement("button", "round-map-round-button");
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", "false");
+    tab.append(
+      makeElement("strong", "", phase.name.replace(" Rodada", "")),
+      makeElement("span", "round-map-round-count", `${phaseMatches.length}/${phase.expectedMatches} jogos`),
+      makeElement("small", "round-map-round-status", phaseMatches.length === 0 ? "A definir" : completedCount === phase.expectedMatches ? "Concluída" : "Em formação")
+    );
+    tab.addEventListener("click", () => renderGroupRound(phase, tab));
+    phaseTabs.push(tab);
+    phaseNav.append(tab);
+  });
+  groupSection.append(phaseNav, phaseDetails);
+  renderGroupRound(roundMapGroupPhases[0], phaseTabs[0]);
+
+  const knockoutSection = makeElement("section", "round-map-section round-map-knockout-section");
+  const knockoutHeading = makeElement("div", "section-toolbar");
+  const knockoutCopy = makeElement("div", "");
+  knockoutCopy.append(
+    makeElement("h2", "", "Caminho do campeonato"),
+    makeElement("p", "", "As posições dos grupos definem as quartas. Deslize o quadro para acompanhar o caminho até a final.")
+  );
+  knockoutHeading.append(knockoutCopy);
+  const bracketScroll = makeElement("div", "round-map-bracket-scroll");
+  bracketScroll.setAttribute("role", "region");
+  bracketScroll.setAttribute("aria-label", "Chave completa do mata-mata; deslize para acompanhar os confrontos");
+  const bracket = makeElement("div", "round-map-bracket");
+  const [quarterfinals, semifinals, final] = roundMapKnockoutPhases.map((phase) => ({
+    ...phase,
+    matches: getMapPhaseMatches(phase.name)
+  }));
+  const addBracketHeading = (title, caption, column) => {
+    const heading = makeElement("div", "round-map-bracket-heading");
+    heading.style.gridColumn = String(column);
+    heading.style.gridRow = "1";
+    heading.append(makeElement("strong", "", title), makeElement("span", "", caption));
+    bracket.append(heading);
+  };
+  const addBracketFixture = (match, phase, slot, column, row, rowSpan = 1) => {
+    const card = createMapFixtureCard(match, phase.name, slot + 1);
+    card.classList.add("round-map-bracket-fixture");
+    card.style.gridColumn = String(column);
+    card.style.gridRow = rowSpan === 1 ? String(row) : `${row} / span ${rowSpan}`;
+    bracket.append(card);
+  };
+  const addBracketConnector = (column, direction, pair = false) => {
+    const connector = makeElement("div", `round-map-bracket-connector ${pair ? "is-pair" : ""} ${direction}`);
+    connector.style.gridColumn = String(column);
+    connector.style.gridRow = pair ? "2 / span 4" : "3 / span 2";
+    connector.setAttribute("aria-hidden", "true");
+    connector.append(makeElement("i", "connector-line connector-line--vertical"));
+    connector.append(makeElement("i", "connector-line connector-line--top"));
+    connector.append(makeElement("i", "connector-line connector-line--bottom"));
+    connector.append(makeElement("i", "connector-line connector-line--center"));
+    connector.append(makeElement("i", "connector-arrow", direction.includes("reverse") ? "←" : "→"));
+    bracket.append(connector);
+  };
+
+  addBracketHeading("Grupo A · Quartas", "2º × 3º · 1º × 4º", 1);
+  addBracketHeading("Semifinal", "Jogo 1", 3);
+  addBracketHeading("Final", "Decisão", 5);
+  addBracketHeading("Semifinal", "Jogo 2", 7);
+  addBracketHeading("Grupo B · Quartas", "1º × 4º · 2º × 3º", 9);
+  const qfSplit = Math.ceil(quarterfinals.expectedMatches / 2);
+  for (let slot = 0; slot < qfSplit; slot += 1) {
+    const card = createMapFixtureCard(quarterfinals.matches[slot] || null, quarterfinals.name, slot + 1, roundMapQuarterSeedSlots[slot]);
+    card.classList.add("round-map-bracket-fixture");
+    card.style.gridColumn = "1";
+    card.style.gridRow = slot === 0 ? "2" : "5";
+    bracket.append(card);
+  }
+  for (let slot = qfSplit; slot < quarterfinals.expectedMatches; slot += 1) {
+    const card = createMapFixtureCard(quarterfinals.matches[slot] || null, quarterfinals.name, slot + 1, roundMapQuarterSeedSlots[slot]);
+    card.classList.add("round-map-bracket-fixture");
+    card.style.gridColumn = "9";
+    card.style.gridRow = slot === qfSplit ? "2" : "5";
+    bracket.append(card);
+  }
+  addBracketFixture(semifinals.matches[0] || null, semifinals, 0, 3, 3, 2);
+  addBracketFixture(semifinals.matches[1] || null, semifinals, 1, 7, 3, 2);
+  addBracketFixture(final.matches[0] || null, final, 0, 5, 3, 2);
+  addBracketConnector(2, "flows-forward", true);
+  addBracketConnector(4, "flows-forward");
+  addBracketConnector(6, "flows-reverse");
+  addBracketConnector(8, "flows-reverse", true);
+  bracketScroll.append(bracket);
+  knockoutSection.append(knockoutHeading, bracketScroll);
+  map.append(knockoutSection, groupSection);
+  container.replaceChildren(map);
+
+  const modeTabs = [...document.querySelectorAll("[data-results-mode]")];
+  const selectMode = (mode) => {
+    modeTabs.forEach((tab) => {
+      const selected = tab.dataset.resultsMode === mode;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      tab.classList.toggle("is-selected", selected);
+      document.querySelector(`#results-panel-${tab.dataset.resultsMode}`).hidden = !selected;
+    });
+  };
+  modeTabs.forEach((tab, index) => {
+    tab.tabIndex = index === 0 ? 0 : -1;
+    tab.addEventListener("click", () => selectMode(tab.dataset.resultsMode));
+    tab.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const nextIndex = event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? modeTabs.length - 1
+          : (index + (event.key === "ArrowRight" ? 1 : modeTabs.length - 1)) % modeTabs.length;
+      modeTabs[nextIndex].focus();
+      modeTabs[nextIndex].click();
+    });
+  });
 }
 
 function renderTeamMatches(teamName) {
@@ -410,22 +666,199 @@ function openMatch(match, sourceView, addHistory = true) {
 }
 
 // Monta a tela com os clubes participantes; cada cartão abre os jogos do time.
-function renderParticipatingTeams() {
+function renderParticipatingTeams(favoriteTeamName = readSavedOnboarding()?.favoriteTeam || "") {
   const grid = document.querySelector("#participant-team-grid");
   const cards = teams.map((team) => {
-    const button = makeElement("button", "participant-team-card");
+    const isFavorite = team.name === favoriteTeamName;
+    const button = makeElement("button", `participant-team-card${isFavorite ? " is-favorite-team" : ""}`);
     button.type = "button";
-    button.setAttribute("aria-label", `Ver jogos de ${team.name}`);
+    button.setAttribute("aria-label", isFavorite ? `${team.name}, seu time do coração. Abrir elenco` : `Ver jogos de ${team.name}`);
 
     const crest = createTeamCrest(team, "participant", { decorative: true });
 
     const copy = makeElement("span", "participant-team-copy");
-    copy.append(makeElement("strong", "", team.name), makeElement("small", "", "Abrir elenco →"));
+    copy.append(makeElement("strong", "", team.name), makeElement("small", "", isFavorite ? "♥ Time do coração" : "Abrir elenco →"));
     button.append(crest, copy);
     button.addEventListener("click", () => setAppRoute("time", { teamName: team.name, sourceView: "times" }));
     return button;
   });
   grid.replaceChildren(...cards);
+}
+
+function readSavedOnboarding() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(onboardingStorageKey) || "null");
+    return saved && typeof saved === "object" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function renderOnboardingStep() {
+  const content = document.querySelector("#onboarding-content");
+  const actions = document.querySelector("#onboarding-actions");
+  const stepLabel = document.querySelector("#onboarding-step-label");
+  const progressFill = document.querySelector("#onboarding-progress-fill");
+  const isTeamStep = onboardingState.step === 1;
+  stepLabel.textContent = `ETAPA ${onboardingState.step} DE 2`;
+  progressFill.style.width = isTeamStep ? "50%" : "100%";
+  content.replaceChildren();
+  actions.replaceChildren();
+
+  if (isTeamStep) {
+    content.append(
+      makeElement("h1", "onboarding-title", "Qual é o seu time do coração?"),
+      makeElement("p", "onboarding-description", "Escolha uma equipe para acompanhar de perto durante o campeonato.")
+    );
+    content.querySelector(".onboarding-title").id = "onboarding-title";
+    content.querySelector(".onboarding-title").tabIndex = -1;
+    const teamGrid = makeElement("div", "onboarding-team-grid");
+    const next = makeElement("button", "onboarding-button onboarding-button-primary", "Avançar");
+    next.type = "button";
+    next.disabled = !onboardingState.favoriteTeam;
+    teams.forEach((team) => {
+      const selected = onboardingState.favoriteTeam === team.name;
+      const button = makeElement("button", `onboarding-team-option${selected ? " is-selected" : ""}`);
+      button.type = "button";
+      button.dataset.teamName = team.name;
+      button.setAttribute("aria-pressed", String(selected));
+      button.append(createTeamCrest(team, "onboarding", { decorative: true }));
+      const copy = makeElement("span", "onboarding-team-copy");
+      copy.append(makeElement("strong", "", team.name), makeElement("small", "", `Grupo ${team.group}`));
+      button.append(copy, makeElement("span", "onboarding-option-indicator", selected ? "✓" : ""));
+      button.addEventListener("click", () => {
+        onboardingState.favoriteTeam = team.name;
+        teamGrid.querySelectorAll(".onboarding-team-option").forEach((option) => {
+          const isSelected = option.dataset.teamName === team.name;
+          option.classList.toggle("is-selected", isSelected);
+          option.setAttribute("aria-pressed", String(isSelected));
+          option.querySelector(".onboarding-option-indicator").textContent = isSelected ? "✓" : "";
+        });
+        next.disabled = false;
+      });
+      teamGrid.append(button);
+    });
+    content.append(teamGrid);
+
+    next.addEventListener("click", () => {
+      onboardingState.step = 2;
+      renderOnboardingStep();
+      document.querySelector("#onboarding-title").focus({ preventScroll: true });
+    });
+    actions.append(next);
+    return;
+  }
+
+  const favoriteTeam = teams.find((team) => team.name === onboardingState.favoriteTeam);
+  if (favoriteTeam) {
+    const favorite = makeElement("div", "onboarding-favorite-summary");
+    favorite.append(
+      createTeamCrest(favoriteTeam, "onboarding", { decorative: true }),
+      makeElement("span", "", `Time do coração: ${favoriteTeam.name}`)
+    );
+    content.append(favorite);
+  }
+  content.append(
+    makeElement("h1", "onboarding-title", "Quais campeonatos você deseja acompanhar?"),
+    makeElement("p", "onboarding-description", "Você pode escolher mais de um e acompanhar cada competição pelo seu próprio espaço.")
+  );
+  content.querySelector(".onboarding-title").id = "onboarding-title";
+  content.querySelector(".onboarding-title").tabIndex = -1;
+  const selectedStrip = makeElement("div", "onboarding-selected-competitions");
+  selectedStrip.setAttribute("aria-label", "Competições selecionadas");
+  const competitionList = makeElement("div", "onboarding-competition-list");
+  const updateSelectedStrip = () => {
+    const selectedCompetitions = onboardingCompetitions.filter((competition) => onboardingState.competitionIds.includes(competition.id));
+    selectedStrip.replaceChildren();
+    selectedStrip.hidden = selectedCompetitions.length === 0;
+    selectedCompetitions.forEach((competition) => {
+      const chip = makeElement("button", "onboarding-selected-chip", "");
+      chip.type = "button";
+      chip.setAttribute("aria-label", `Remover ${competition.name} das competições selecionadas`);
+      chip.append(
+        makeElement("span", "onboarding-competition-mark", competition.mark),
+        makeElement("small", "", "−")
+      );
+      chip.addEventListener("click", () => {
+        competitionList.querySelector(`[data-competition-id="${competition.id}"]`)?.click();
+      });
+      selectedStrip.append(chip);
+    });
+  };
+  onboardingCompetitions.forEach((competition) => {
+    const selected = onboardingState.competitionIds.includes(competition.id);
+    const button = makeElement("button", `onboarding-competition-option${selected ? " is-selected" : ""}`);
+    button.type = "button";
+    button.dataset.competitionId = competition.id;
+    button.setAttribute("aria-pressed", String(selected));
+    const mark = makeElement("span", "onboarding-competition-mark", competition.mark);
+    const copy = makeElement("span", "onboarding-competition-copy");
+    copy.append(makeElement("strong", "", competition.name), makeElement("small", "", competition.category));
+    button.append(mark, copy, makeElement("span", "onboarding-competition-check", selected ? "✓" : "+"));
+    button.addEventListener("click", () => {
+      const isSelected = onboardingState.competitionIds.includes(competition.id);
+      onboardingState.competitionIds = isSelected
+        ? onboardingState.competitionIds.filter((id) => id !== competition.id)
+        : [...onboardingState.competitionIds, competition.id];
+      button.classList.toggle("is-selected", !isSelected);
+      button.setAttribute("aria-pressed", String(!isSelected));
+      button.querySelector(".onboarding-competition-check").textContent = isSelected ? "+" : "✓";
+      finish.disabled = onboardingState.competitionIds.length === 0;
+      updateSelectedStrip();
+    });
+    competitionList.append(button);
+  });
+  content.append(selectedStrip, competitionList);
+  updateSelectedStrip();
+
+  const back = makeElement("button", "onboarding-button onboarding-button-secondary", "Voltar");
+  back.type = "button";
+  back.addEventListener("click", () => {
+    onboardingState.step = 1;
+    renderOnboardingStep();
+  });
+  const finish = makeElement("button", "onboarding-button onboarding-button-primary", "Começar a acompanhar");
+  finish.type = "button";
+  finish.disabled = onboardingState.competitionIds.length === 0;
+  finish.addEventListener("click", completeOnboarding);
+  actions.append(back, finish);
+}
+
+function beginOnboarding() {
+  const saved = readSavedOnboarding();
+  onboardingState = {
+    step: 1,
+    favoriteTeam: saved?.favoriteTeam || "",
+    competitionIds: Array.isArray(saved?.competitionIds) ? saved.competitionIds : []
+  };
+  document.body.classList.add("is-onboarding");
+  document.querySelector("#onboarding-layer").hidden = false;
+  document.querySelector(".app-shell").inert = true;
+  renderOnboardingStep();
+  document.querySelector("#onboarding-title").focus({ preventScroll: true });
+}
+
+function completeOnboarding() {
+  const setup = {
+    completed: true,
+    favoriteTeam: onboardingState.favoriteTeam,
+    competitionIds: [...onboardingState.competitionIds]
+  };
+  if (!onboardingPreviewMode) {
+    try {
+      localStorage.setItem(onboardingStorageKey, JSON.stringify(setup));
+    } catch {
+      // A falha de armazenamento não impede o usuário de abrir o aplicativo.
+    }
+  }
+  renderParticipatingTeams(setup.favoriteTeam);
+  document.querySelector("#onboarding-layer").hidden = true;
+  document.body.classList.remove("is-onboarding");
+  document.querySelector(".app-shell").inert = false;
+  history.replaceState({ soloSagrado: true, view: "times", routeDepth: 0 }, "", "#times");
+  setView("times");
+  window.scrollTo({ top: 0, behavior: "auto" });
+  document.querySelector("#main-content").focus({ preventScroll: true });
 }
 
 // Lê a classificação ordenada e monta uma linha por time na tabela central.
@@ -1000,7 +1433,12 @@ const splashRemaining = Math.max(0, splashDuration - (performance.now() - appBoo
 window.setTimeout(() => {
   splash.classList.add("is-exiting");
   document.body.classList.remove("is-starting");
-  document.querySelector(".app-shell").inert = false;
+  const savedSetup = readSavedOnboarding();
+  if (onboardingPreviewMode || savedSetup?.completed !== true) {
+    beginOnboarding();
+  } else {
+    document.querySelector(".app-shell").inert = false;
+  }
   window.setTimeout(() => splash.remove(), 260);
 }, splashRemaining);
 
