@@ -18,15 +18,45 @@
 html { background: var(--canvas); scroll-behavior: smooth; }
 
 body { margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 14px; -webkit-font-smoothing: antialiased; }
-body.is-starting { overflow: hidden; background: #101713; }
+html:has(body.is-starting) { background: #010c1c; }
+body.is-starting { overflow: hidden; background: #010c1c; }
 body.is-starting > :not(.app-splash) { visibility: hidden; }
 body.is-starting .app-shell { visibility: hidden; }
-.app-splash { position: fixed; inset: 0; z-index: 1000; display: grid; align-content: center; justify-items: center; gap: 28px; overflow: hidden; padding: 28px; color: #f5f8f3; background: radial-gradient(ellipse at 50% 42%, #263d2d 0%, #17251c 43%, #101713 78%); opacity: 1; transition: opacity .24s ease, visibility .24s ease; }
-.app-splash::before, .app-splash::after { position: absolute; width: min(72vw, 540px); aspect-ratio: 1; border: 1px solid #c6f68112; border-radius: 50%; content: ""; pointer-events: none; }
-.app-splash::after { width: min(92vw, 700px); border-color: #c6f6810a; }
-.app-splash-logo { position: relative; z-index: 1; display: block; width: min(72vw, 390px); height: auto; border-radius: 24px; box-shadow: 0 24px 90px #03070485; animation: splash-logo-in .7s cubic-bezier(.2,.8,.2,1) both; }
-.app-splash-progress { position: relative; z-index: 1; width: min(42vw, 180px); height: 3px; overflow: hidden; border-radius: 3px; background: #ffffff22; }
-.app-splash-progress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: #b9ed72; transform: scaleX(0); transform-origin: left; animation: splash-progress .8s linear both; }
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: white;
+  border-radius: clamp(18px, 7vmin, 40px);
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 40%, #06233b, #010c1c 70%);
+  transition: opacity .24s ease, visibility .24s ease;
+}
+.app-splash-logo {
+  width: min(98vw, 62vh, 512px);
+  height: auto;
+  border-radius: 50%;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(closest-side, black 80%, transparent 100%);
+  mask-image: radial-gradient(closest-side, black 80%, transparent 100%);
+  animation: splash-logo-in .6s ease-out both;
+}
+.splash-name {
+  position: relative;
+  margin-top: max(-8vw, -5vh, -42px);
+  font: 900 min(12vw, 8vh, 64px)/1 Arial, sans-serif;
+  letter-spacing: -.045em;
+  text-align: center;
+}
+.splash-name span { color: #ffce32; }
+.splash-name small { display: block; margin-top: .55em; font-size: .36em; letter-spacing: .22em; color: #58ee99; }
+.app-splash-progress { margin-top: min(6vh, 48px); width: min(36vw, 160px); height: 3px; overflow: hidden; border-radius: 3px; background: #ffffff22; }
+.app-splash-progress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: #ffce32; transform: scaleX(0); transform-origin: left; animation: splash-progress .8s linear both; }
 .app-splash.is-exiting { visibility: hidden; opacity: 0; }
 .onboarding-layer { position: fixed; inset: 0; z-index: 40; display: grid; overflow-y: auto; align-items: start; padding: 20px 24px; color: #f2f5f1; background: #111713; color-scheme: dark; }
 .onboarding-layer[hidden] { display: none; }
