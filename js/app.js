@@ -615,11 +615,11 @@ function renderTeamRoster() {
   const staff = makeElement("section", "roster-panel roster-staff");
   staff.append(makeElement("h3", "roster-panel-title", "Comissão técnica"));
   const staffGrid = makeElement("div", "roster-staff-grid");
-  for (let index = 1; index <= 3; index += 1) {
+  for (const role of ["Técnico", "Aux. Técnico", "Presidente"]) {
     staffGrid.append(createRosterPlayer({
       number: "•",
-      name: `Integrante ${index}`,
-      role: "Comissão"
+      name: "A definir",
+      role
     }, "staff"));
   }
   staff.append(staffGrid);
