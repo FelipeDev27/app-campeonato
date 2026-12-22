@@ -13,9 +13,9 @@
     <link rel="apple-touch-icon" href="assets/futbrasil-192.png">
     <link rel="manifest" href="manifest.webmanifest?v=4">
     <link rel="preload" as="image" href="assets/futbrasil-512.png">
-    <link rel="stylesheet" href="css/styles.css?v=105">
+    <link rel="stylesheet" href="css/styles.css?v=107">
     <!-- O módulo principal liga os dados (data.js) às áreas da página. -->
-    <script type="module" src="js/app.js?v=108"></script>
+    <script type="module" src="js/app.js?v=110"></script>
   </head>
   <body class="is-starting">
     <section class="app-splash" id="app-splash" role="status" aria-live="polite" aria-label="Abrindo o aplicativo">
@@ -82,7 +82,24 @@
             <div class="page-heading">
               <div><p class="eyebrow">CAMPEONATO MUNICIPAL</p><h1 id="teams-title">Times participantes</h1><p class="page-description">Conheça as equipes desta edição.</p></div>
             </div>
+            <div class="fan-toolbar">
+              <span>Torcida de várzea · Simulação</span>
+              <button type="button" id="fan-ranking" aria-haspopup="dialog">Ver ranking</button>
+            </div>
             <div class="participant-team-grid" id="participant-team-grid"></div>
+            <dialog id="fan-dialog" aria-labelledby="fan-title">
+              <header>
+                <h2 id="fan-title">Ranking de torcidas</h2>
+                <form method="dialog"><button aria-label="Fechar ranking" autofocus>×</button></form>
+              </header>
+              <p>Você pode torcer por um único time de várzea por vez. Os números são simulados neste aparelho.</p>
+              <div id="fan-selection" hidden>
+                <strong id="fan-team"></strong>
+                <span id="fan-switch" hidden></span>
+                <button type="button" id="fan-join"></button>
+              </div>
+              <ol id="fan-list" aria-label="Torcedores por time"></ol>
+            </dialog>
           </section>
 
           <section class="view-section is-visible" id="view-tabela" aria-labelledby="page-title">

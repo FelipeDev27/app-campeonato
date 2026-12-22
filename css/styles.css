@@ -143,6 +143,35 @@ button:focus-visible, a:focus-visible { outline: 3px solid #78b727; outline-offs
 .participant-team-copy { display: grid; min-width: 0; gap: 5px; }
 .participant-team-copy strong { overflow-wrap: anywhere; font-family: var(--font-display); font-size: 13px; line-height: 1.3; }
 .participant-team-copy small { color: var(--muted); font-size: 9px; }
+.participant-entry { display: grid; grid-template-rows: 1fr auto; min-width: 0; }
+.participant-entry .participant-team-card { border-radius: 13px 13px 0 0; }
+.fan-toolbar:not([hidden]), #fan-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fan-toolbar { margin-bottom: 14px; color: var(--muted); font-size: 12px; }
+.fan-toolbar button, .fan-button, #fan-dialog button { min-height: 42px; padding: 8px 14px; border: 0; border-radius: 12px; cursor: pointer; font-size: 13px; font-weight: 700; color: #112016; background: var(--green); }
+.fan-toolbar button { flex-shrink: 0; }
+.fan-button { border-radius: 0 0 13px 13px; background: #e2f3dc; color: #215735; }
+.fan-button:hover, .fan-button.is-member { background: var(--green); color: #112016; }
+body:has(#fan-dialog[open]) { overflow: hidden; }
+#fan-dialog { width: min(92vw, 450px); max-height: 88dvh; padding: 16px; border: 1px solid var(--line); border-radius: 22px; color: var(--ink); background: var(--surface); }
+#fan-dialog[open] { display: flex; flex-direction: column; }
+#fan-dialog::backdrop { background: #030906bd; }
+#fan-dialog h2 { margin: 0; font-size: 20px; }
+#fan-dialog header button { color: var(--ink); background: var(--line); font-size: 22px; }
+#fan-dialog p { margin: 6px 0 14px; font-size: 12px; color: var(--muted); }
+#fan-selection { padding: 12px; background: #173a29; color: white; border-radius: 14px; font-size: 13px; text-align: center; }
+#fan-join { width: 100%; margin-top: 10px; }
+#fan-switch:not([hidden]) { display: block; margin-top: 8px; line-height: 1.4; color: #d7ebdf; }
+#fan-list { margin: 10px 0 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
+#fan-list li { display: grid; grid-template-columns: 26px 32px 1fr auto; align-items: center; gap: 8px; padding: 9px 6px; border-bottom: 1px solid var(--line); font-size: 13px; font-variant-numeric: tabular-nums; }
+#fan-list li.is-selected { background: #72bb5426; border-radius: 10px; }
+#fan-list .team-crest { width: 32px; height: 32px; }
+#fan-list li:first-child > span:first-child { background: #ffda68; color: #392d11; border-radius: 8px; text-align: center; padding: 5px 0; font-weight: 700; }
+@media (max-width: 700px) {
+  .fan-button { color: var(--green); background: #25372b; }
+}
+@media (max-height: 490px) {
+  #fan-dialog[open] { display: block; }
+}
 .sidebar-bottom { margin-top: auto; padding: 17px 12px 0; border-top: 1px solid #29342d; }
 .live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #ccd3cc; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
 .live-indicator span, .status-pill span { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px #bafc5470; }

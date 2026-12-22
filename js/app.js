@@ -687,9 +687,89 @@ function openMatch(match, sourceView, addHistory = true) {
   }
 }
 
-// Monta a tela com os clubes participantes; cada cartão abre os jogos do time.
+// Dados de demonstração. A escolha local não altera a preferência de time.
+const demoFans = { AC: 209, AF: 162, BM: 125, CF: 235, EV: 184, EU: 103, FF: 152, JF: 198, MF: 91, SF: 117, TF: 143 };
+// Uma escolha compartilhada pelos campeonatos de várzea, independente dos favoritos.
+const fanKey = "futbrasil:demo:varzea:torcida";
+const fanToolbar = document.querySelector(".fan-toolbar");
+const fanDialog = document.querySelector("#fan-dialog");
+const fanJoin = document.querySelector("#fan-join");
+let fanTeam = null;
+let selectedClub = null;
+try {
+  const savedClub = localStorage.getItem(fanKey);
+  fanTeam = teams.find(team => team.name === savedClub) || null;
+} catch { /* Sem armazenamento, a escolha vale só nesta sessão. */ }
+
+function fanCount(team) {
+  return (demoFans[team.short] ?? 0) + Number(team === fanTeam);
+}
+
+function updateFanButton(button, team) {
+  button.textContent = (team === fanTeam ? "♥ " : "") + "Torcida · " + fanCount(team);
+  button.setAttribute("aria-label", `Torcida de ${team.name}, ${fanCount(team)} torcedores`);
+  button.classList.toggle("is-member", team === fanTeam);
+}
+
+function renderFanRanking() {
+  document.querySelector("#fan-selection").hidden = !selectedClub;
+  if (selectedClub) {
+    document.querySelector("#fan-team").textContent = selectedClub.name + " · " + fanCount(selectedClub) + " torcedores";
+    const switching = fanTeam && selectedClub !== fanTeam;
+    const notice = document.querySelector("#fan-switch");
+    notice.hidden = !switching;
+    notice.textContent = switching ? `Ao confirmar, você sai da torcida de ${fanTeam.name} e entra na de ${selectedClub.name}.` : "";
+    fanJoin.textContent = selectedClub === fanTeam ? "Sair da torcida" : switching ? "Confirmar troca" : "Junte-se à torcida";
+  }
+  const clubs = [...teams].sort((a, b) => fanCount(b) - fanCount(a) || a.name.localeCompare(b.name, "pt-BR"));
+  let place = 0;
+  const rows = clubs.map((club, index) => {
+    if (!index || fanCount(club) !== fanCount(clubs[index - 1])) place = index + 1;
+    const row = makeElement("li", club === selectedClub ? "is-selected" : "");
+    row.append(makeElement("span", "", place + "º"), createTeamCrest(club, "participant", { decorative: true }),
+      makeElement("span", "", club.name + (club === fanTeam ? " ♥" : "")), makeElement("strong", "", fanCount(club)));
+    return row;
+  });
+  document.querySelector("#fan-list").replaceChildren(...rows);
+}
+
+function openFanRanking(club = null) {
+  if (fanToolbar.hidden || (club && !teams.includes(club))) return;
+  selectedClub = club;
+  renderFanRanking();
+  fanDialog.showModal();
+  document.querySelector("#fan-list").scrollTop = 0;
+}
+
+function refreshFanChoice() {
+  document.querySelectorAll(".fan-button").forEach((button, index) => updateFanButton(button, teams[index]));
+  if (fanDialog.open) renderFanRanking();
+}
+
+window.addEventListener("storage", event => {
+  if (event.key !== fanKey && event.key !== null) return;
+  fanTeam = teams.find(team => team.name === event.newValue) || null;
+  refreshFanChoice();
+});
+
+document.querySelector("#fan-ranking").addEventListener("click", () => openFanRanking());
+fanJoin.addEventListener("click", () => {
+  if (!fanDialog.open || !selectedClub || fanToolbar.hidden) return;
+  fanTeam = selectedClub === fanTeam ? null : selectedClub;
+  try {
+    if (fanTeam) localStorage.setItem(fanKey, fanTeam.name);
+    else localStorage.removeItem(fanKey);
+  } catch { /* Mantém a escolha em memória. */ }
+  refreshFanChoice();
+});
+
+// O elenco e a torcida têm botões independentes.
 function renderParticipatingTeams(favoriteTeamName = readSavedOnboarding()?.favoriteTeam || "") {
   const grid = document.querySelector("#participant-team-grid");
+  const setup = activeUserSetup || readSavedOnboarding();
+  const showFans = !setup?.competitionIds || setup.competitionIds.includes("municipal-2026");
+  fanToolbar.hidden = !showFans;
+  if (!showFans && fanDialog.open) fanDialog.close();
   const cards = teams.map((team) => {
     const isFavorite = team.name === favoriteTeamName;
     const button = makeElement("button", `participant-team-card${isFavorite ? " is-favorite-team" : ""}`);
@@ -702,7 +782,15 @@ function renderParticipatingTeams(favoriteTeamName = readSavedOnboarding()?.favo
     copy.append(makeElement("strong", "", team.name), makeElement("small", "", isFavorite ? "♥ Time do coração" : "Abrir elenco →"));
     button.append(crest, copy);
     button.addEventListener("click", () => setAppRoute("time", { teamName: team.name, sourceView: "times" }));
-    return button;
+    if (!showFans) return button;
+    const card = makeElement("div", "participant-entry");
+    const fanButton = makeElement("button", "fan-button");
+    fanButton.type = "button";
+    fanButton.setAttribute("aria-haspopup", "dialog");
+    updateFanButton(fanButton, team);
+    fanButton.addEventListener("click", () => openFanRanking(team));
+    card.append(button, fanButton);
+    return card;
   });
   grid.replaceChildren(...cards);
 }
